@@ -1,0 +1,2102 @@
+{
+  ".vscode/extensions.json": {
+    "mtime": 1791707964.7875412,
+    "seen": 1795710030.7389898,
+    "ast_hash": "2c2bc546cba220f6651a152c8c1819d0",
+    "semantic_hash": "2c2bc546cba220f6651a152c8c1819d0"
+  },
+  ".vscode/launch.json": {
+    "mtime": 1791707964.7875412,
+    "seen": 1795710030.7389956,
+    "ast_hash": "cf87354d3be05efced104408f9982438",
+    "semantic_hash": "cf87354d3be05efced104408f9982438"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1791707964.7880485,
+    "seen": 1795710030.738998,
+    "ast_hash": "6e1e7f0b73df2e6bda289c864a6d1b2a",
+    "semantic_hash": "6e1e7f0b73df2e6bda289c864a6d1b2a"
+  },
+  "3d rpgame.slnx": {
+    "mtime": 1795268701.3888376,
+    "seen": 1795710030.7389994,
+    "ast_hash": "c17197e6caee4d5fdd65555c3ced4e63",
+    "semantic_hash": "c17197e6caee4d5fdd65555c3ced4e63"
+  },
+  "Assets/Easy Weapons/Editor/WeaponEditor.cs": {
+    "mtime": 1789802241.7217512,
+    "seen": 1795710030.7390003,
+    "ast_hash": "fa32cf20c0256f9a4175a03cd1996bec",
+    "semantic_hash": "fa32cf20c0256f9a4175a03cd1996bec"
+  },
+  "Assets/Easy Weapons/Scripts/BombFragment.cs": {
+    "mtime": 1789802241.9783814,
+    "seen": 1795710030.7390013,
+    "ast_hash": "d43a0b2e3a59c5443f35f4dcb7f8e591",
+    "semantic_hash": "d43a0b2e3a59c5443f35f4dcb7f8e591"
+  },
+  "Assets/Easy Weapons/Scripts/BulletHole.cs": {
+    "mtime": 1789802241.9793892,
+    "seen": 1795710030.7390022,
+    "ast_hash": "4b25cde990fd7f756c545c5c315be1e0",
+    "semantic_hash": "4b25cde990fd7f756c545c5c315be1e0"
+  },
+  "Assets/Easy Weapons/Scripts/BulletHolePool.cs": {
+    "mtime": 1789802241.9793892,
+    "seen": 1795710030.7390032,
+    "ast_hash": "f45bf201d9b6294227b754c566c43ffa",
+    "semantic_hash": "f45bf201d9b6294227b754c566c43ffa"
+  },
+  "Assets/Easy Weapons/Scripts/Easy Camera Shake/Vibration.cs": {
+    "mtime": 1789802241.985547,
+    "seen": 1795710030.739004,
+    "ast_hash": "f76abab557259e228a7799240c2b5fa1",
+    "semantic_hash": "f76abab557259e228a7799240c2b5fa1"
+  },
+  "Assets/Easy Weapons/Scripts/Explosion.cs": {
+    "mtime": 1789802241.985547,
+    "seen": 1795710030.7390049,
+    "ast_hash": "a49b0ae3319c4923fe60bed787b2dc55",
+    "semantic_hash": "a49b0ae3319c4923fe60bed787b2dc55"
+  },
+  "Assets/Easy Weapons/Scripts/Health.cs": {
+    "mtime": 1791707964.7896283,
+    "seen": 1795710030.7390058,
+    "ast_hash": "238956b804ca5d5317671175f731b069",
+    "semantic_hash": "238956b804ca5d5317671175f731b069"
+  },
+  "Assets/Easy Weapons/Scripts/Projectile.cs": {
+    "mtime": 1789802241.9870255,
+    "seen": 1795710030.7390068,
+    "ast_hash": "2fefa92dc034b8292cedfc14a821ce46",
+    "semantic_hash": "2fefa92dc034b8292cedfc14a821ce46"
+  },
+  "Assets/Easy Weapons/Scripts/Sample/FirstPersonCharacter.cs": {
+    "mtime": 1789802241.9870255,
+    "seen": 1795710030.7390077,
+    "ast_hash": "012b269ca63068dfe4828f4c1311bd41",
+    "semantic_hash": "012b269ca63068dfe4828f4c1311bd41"
+  },
+  "Assets/Easy Weapons/Scripts/Sample/FirstPersonHeadBob.cs": {
+    "mtime": 1795268804.4767904,
+    "seen": 1795710030.7390084,
+    "ast_hash": "a19ec1cf6783757fe768d6fd0886fd3d",
+    "semantic_hash": "a19ec1cf6783757fe768d6fd0886fd3d"
+  },
+  "Assets/Easy Weapons/Scripts/Sample/MouseRotator.cs": {
+    "mtime": 1789802241.9882765,
+    "seen": 1795710030.7390099,
+    "ast_hash": "55108c4e1832d04706b12bd7e299d0f2",
+    "semantic_hash": "55108c4e1832d04706b12bd7e299d0f2"
+  },
+  "Assets/Easy Weapons/Scripts/TimedObjectDestroyer.cs": {
+    "mtime": 1789802241.9897003,
+    "seen": 1795710030.7390106,
+    "ast_hash": "8835df8c93b86b7149f889917e263b6b",
+    "semantic_hash": "8835df8c93b86b7149f889917e263b6b"
+  },
+  "Assets/Easy Weapons/Scripts/Weapon.cs": {
+    "mtime": 1789802241.9907148,
+    "seen": 1795710030.7390113,
+    "ast_hash": "d37b7082ee70bd0beef56fdfe4e7bb8f",
+    "semantic_hash": "d37b7082ee70bd0beef56fdfe4e7bb8f"
+  },
+  "Assets/Easy Weapons/Scripts/WeaponSystem.cs": {
+    "mtime": 1789802241.9907148,
+    "seen": 1795710030.739012,
+    "ast_hash": "04cc451ca33e531aa3d9219119198e46",
+    "semantic_hash": "04cc451ca33e531aa3d9219119198e46"
+  },
+  "Assets/LightingManager_Assets/EventInfo.cs": {
+    "mtime": 1687284372.0,
+    "seen": 1795710030.7390132,
+    "ast_hash": "c84cbcaa94ff53841940c2720f9da42e",
+    "semantic_hash": "c84cbcaa94ff53841940c2720f9da42e"
+  },
+  "Assets/LightingManager_Assets/LightingManager.cs": {
+    "mtime": 1795268812.7699273,
+    "seen": 1795710030.739014,
+    "ast_hash": "e86e9e3db71444edc723cc0ff29c1164",
+    "semantic_hash": "e86e9e3db71444edc723cc0ff29c1164"
+  },
+  "Assets/LightingManager_Assets/LightingPreset.cs": {
+    "mtime": 1791699228.0,
+    "seen": 1795710030.7390149,
+    "ast_hash": "ad2fb686aada7b56ba8a7a479aeee995",
+    "semantic_hash": "ad2fb686aada7b56ba8a7a479aeee995"
+  },
+  "Assets/Plugins/FMOD/addons/Haptics/Scripts/FMODHaptics.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390156,
+    "ast_hash": "78d45fdff9d15bf2e130074e5c06f0a9",
+    "semantic_hash": "78d45fdff9d15bf2e130074e5c06f0a9"
+  },
+  "Assets/Plugins/FMOD/addons/ResonanceAudio/Editor/FmodResonanceAudioRoomEditor.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.739017,
+    "ast_hash": "df11443049666cd2a741140ac376fae5",
+    "semantic_hash": "df11443049666cd2a741140ac376fae5"
+  },
+  "Assets/Plugins/FMOD/addons/ResonanceAudio/Editor/Localization.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390182,
+    "ast_hash": "d062a61675faec33ef18e37abeb17bbe",
+    "semantic_hash": "d062a61675faec33ef18e37abeb17bbe"
+  },
+  "Assets/Plugins/FMOD/addons/ResonanceAudio/Scripts/FmodResonanceAudio.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390192,
+    "ast_hash": "2fb41d908e9b7b63808f242fb9b1d039",
+    "semantic_hash": "2fb41d908e9b7b63808f242fb9b1d039"
+  },
+  "Assets/Plugins/FMOD/addons/ResonanceAudio/Scripts/FmodResonanceAudioRoom.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.73902,
+    "ast_hash": "30e8a62b899a1e70440b7a8e34ebfd9c",
+    "semantic_hash": "30e8a62b899a1e70440b7a8e34ebfd9c"
+  },
+  "Assets/Plugins/FMOD/platform_ios.mm": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390208,
+    "ast_hash": "fb8acd790a37be15589070d141c1cdf2",
+    "semantic_hash": "fb8acd790a37be15589070d141c1cdf2"
+  },
+  "Assets/Plugins/FMOD/platforms/android/src/PlatformAndroid.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390218,
+    "ast_hash": "de45a71238ed397473c65a7740ad3353",
+    "semantic_hash": "de45a71238ed397473c65a7740ad3353"
+  },
+  "Assets/Plugins/FMOD/platforms/html5/src/PlatformWebGL.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390225,
+    "ast_hash": "a191f87ecf508b22ea99570b35e2b90c",
+    "semantic_hash": "a191f87ecf508b22ea99570b35e2b90c"
+  },
+  "Assets/Plugins/FMOD/platforms/ios/src/PlatformIOS.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390234,
+    "ast_hash": "651e3c8d8af3934b6abf999a21be56d6",
+    "semantic_hash": "651e3c8d8af3934b6abf999a21be56d6"
+  },
+  "Assets/Plugins/FMOD/platforms/linux/src/PlatformLinux.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390242,
+    "ast_hash": "c8b04c8da7646181001f2ccb8c788dc4",
+    "semantic_hash": "c8b04c8da7646181001f2ccb8c788dc4"
+  },
+  "Assets/Plugins/FMOD/platforms/mac/src/PlatformMac.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390249,
+    "ast_hash": "b9218f498610ca2c59d94fda0aef4c40",
+    "semantic_hash": "b9218f498610ca2c59d94fda0aef4c40"
+  },
+  "Assets/Plugins/FMOD/platforms/tvos/src/PlatformAppleTV.cs": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7390258,
+    "ast_hash": "b91010ccf8defa4318dc9af9d0d398cb",
+    "semantic_hash": "b91010ccf8defa4318dc9af9d0d398cb"
+  },
+  "Assets/Plugins/FMOD/platforms/visionos/src/PlatformVisionOS.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390268,
+    "ast_hash": "69af9dd830c765903f52d662ef508c00",
+    "semantic_hash": "69af9dd830c765903f52d662ef508c00"
+  },
+  "Assets/Plugins/FMOD/platforms/win/src/PlatformWindows.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390275,
+    "ast_hash": "8bfee49c4bff5acf7f069fc0a29f817e",
+    "semantic_hash": "8bfee49c4bff5acf7f069fc0a29f817e"
+  },
+  "Assets/Plugins/FMOD/src/AutomatableSlots.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390282,
+    "ast_hash": "62b8073b8513baa1d00ab5a64cec4464",
+    "semantic_hash": "62b8073b8513baa1d00ab5a64cec4464"
+  },
+  "Assets/Plugins/FMOD/src/BankRefAttribute.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739029,
+    "ast_hash": "27c32ecd0c51e820da060862766507ae",
+    "semantic_hash": "27c32ecd0c51e820da060862766507ae"
+  },
+  "Assets/Plugins/FMOD/src/Editor/BankRefDrawer.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390296,
+    "ast_hash": "8daaa1ca9fbbca179c5e0e73c0d6f932",
+    "semantic_hash": "8daaa1ca9fbbca179c5e0e73c0d6f932"
+  },
+  "Assets/Plugins/FMOD/src/Editor/BankRefreshWindow.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390306,
+    "ast_hash": "1a8d90ae8d6de869e86a5885e901a280",
+    "semantic_hash": "1a8d90ae8d6de869e86a5885e901a280"
+  },
+  "Assets/Plugins/FMOD/src/Editor/BankRefresher.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390316,
+    "ast_hash": "bafb90d530db614e58a7cc3fc91ed488",
+    "semantic_hash": "bafb90d530db614e58a7cc3fc91ed488"
+  },
+  "Assets/Plugins/FMOD/src/Editor/BoltIntegration.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390323,
+    "ast_hash": "421ff50c110c6405990de8d5715e26cc",
+    "semantic_hash": "421ff50c110c6405990de8d5715e26cc"
+  },
+  "Assets/Plugins/FMOD/src/Editor/CodeGeneration.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739033,
+    "ast_hash": "1e8ae181d0f3d84c28ba337fc3c16281",
+    "semantic_hash": "1e8ae181d0f3d84c28ba337fc3c16281"
+  },
+  "Assets/Plugins/FMOD/src/Editor/CreateEventPopup.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390342,
+    "ast_hash": "3a72063fd82f02425926161d2b6a1dc8",
+    "semantic_hash": "3a72063fd82f02425926161d2b6a1dc8"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EditorBankRef.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390354,
+    "ast_hash": "b79f9a6221abeb3874c2ac632c9cdd28",
+    "semantic_hash": "b79f9a6221abeb3874c2ac632c9cdd28"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EditorEventRef.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739036,
+    "ast_hash": "9eafe564c6dde5b4ce51d6840f4e64eb",
+    "semantic_hash": "9eafe564c6dde5b4ce51d6840f4e64eb"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EditorParamRef.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739037,
+    "ast_hash": "f917a4191e4e112c5e34e5d4532324bb",
+    "semantic_hash": "f917a4191e4e112c5e34e5d4532324bb"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EditorSettings.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390378,
+    "ast_hash": "d5a6274b3bdd65b9415f24a2999178f1",
+    "semantic_hash": "d5a6274b3bdd65b9415f24a2999178f1"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EditorUtils.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390385,
+    "ast_hash": "29edebf1434f453ed22c44e5773f00ec",
+    "semantic_hash": "29edebf1434f453ed22c44e5773f00ec"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EventBrowser.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390394,
+    "ast_hash": "ccd66954c0143d5bc7bfdec15215acb1",
+    "semantic_hash": "ccd66954c0143d5bc7bfdec15215acb1"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EventCache.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390404,
+    "ast_hash": "fe1d47a23b8b4f623630d2f38a46292f",
+    "semantic_hash": "fe1d47a23b8b4f623630d2f38a46292f"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EventManager.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739041,
+    "ast_hash": "cf23b85008f9faa4915d471d11527eff",
+    "semantic_hash": "cf23b85008f9faa4915d471d11527eff"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EventRefDrawer.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739042,
+    "ast_hash": "dabad4b6ac2d9c32fadb9c6d3908499d",
+    "semantic_hash": "dabad4b6ac2d9c32fadb9c6d3908499d"
+  },
+  "Assets/Plugins/FMOD/src/Editor/EventReferenceUpdater.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390428,
+    "ast_hash": "becc5c80dc9f5d68a93228ad39fb41f9",
+    "semantic_hash": "becc5c80dc9f5d68a93228ad39fb41f9"
+  },
+  "Assets/Plugins/FMOD/src/Editor/FMODEventPlayableEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390435,
+    "ast_hash": "876058cfefd33ad1f6208c85ed4ab4c0",
+    "semantic_hash": "876058cfefd33ad1f6208c85ed4ab4c0"
+  },
+  "Assets/Plugins/FMOD/src/Editor/FMODEventTrackEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390447,
+    "ast_hash": "8d977c9288ed0ef8cae7716f767f6150",
+    "semantic_hash": "8d977c9288ed0ef8cae7716f767f6150"
+  },
+  "Assets/Plugins/FMOD/src/Editor/FileReorganizer.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390454,
+    "ast_hash": "7c14106991a6c860400cc58400429b67",
+    "semantic_hash": "7c14106991a6c860400cc58400429b67"
+  },
+  "Assets/Plugins/FMOD/src/Editor/FindAndReplace.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739046,
+    "ast_hash": "05727a1342123aed73e847211d938ac6",
+    "semantic_hash": "05727a1342123aed73e847211d938ac6"
+  },
+  "Assets/Plugins/FMOD/src/Editor/ListView.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739047,
+    "ast_hash": "c81ede7ef54adb91b98007aa39a7679f",
+    "semantic_hash": "c81ede7ef54adb91b98007aa39a7679f"
+  },
+  "Assets/Plugins/FMOD/src/Editor/Localization.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739048,
+    "ast_hash": "d062a61675faec33ef18e37abeb17bbe",
+    "semantic_hash": "d062a61675faec33ef18e37abeb17bbe"
+  },
+  "Assets/Plugins/FMOD/src/Editor/ParamRefDrawer.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390487,
+    "ast_hash": "c52bb76b97168faa90f7be484c0e8c90",
+    "semantic_hash": "c52bb76b97168faa90f7be484c0e8c90"
+  },
+  "Assets/Plugins/FMOD/src/Editor/SettingsEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390494,
+    "ast_hash": "44f52228b9085eb272d2cfb62aeca0f3",
+    "semantic_hash": "44f52228b9085eb272d2cfb62aeca0f3"
+  },
+  "Assets/Plugins/FMOD/src/Editor/SetupWizard.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390501,
+    "ast_hash": "171b943b95ec6f2e87dc4d437f602633",
+    "semantic_hash": "171b943b95ec6f2e87dc4d437f602633"
+  },
+  "Assets/Plugins/FMOD/src/Editor/StudioBankLoaderEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739051,
+    "ast_hash": "743ba8479b8e0b359126d2b54570a898",
+    "semantic_hash": "743ba8479b8e0b359126d2b54570a898"
+  },
+  "Assets/Plugins/FMOD/src/Editor/StudioEventEmitterEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390518,
+    "ast_hash": "4a593bd5bdafaceb8ec0408650c6b8a8",
+    "semantic_hash": "4a593bd5bdafaceb8ec0408650c6b8a8"
+  },
+  "Assets/Plugins/FMOD/src/Editor/StudioEventEmitterGizmoDrawer.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390528,
+    "ast_hash": "8c3e84d1dca537d7a3051573100e4568",
+    "semantic_hash": "8c3e84d1dca537d7a3051573100e4568"
+  },
+  "Assets/Plugins/FMOD/src/Editor/StudioGlobalParameterTriggerEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390535,
+    "ast_hash": "c833a4b5660120e4e616a46ccf8ad450",
+    "semantic_hash": "c833a4b5660120e4e616a46ccf8ad450"
+  },
+  "Assets/Plugins/FMOD/src/Editor/StudioListenerEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390544,
+    "ast_hash": "28aa0686f032531cd67c8e7b4d0c4c69",
+    "semantic_hash": "28aa0686f032531cd67c8e7b4d0c4c69"
+  },
+  "Assets/Plugins/FMOD/src/Editor/StudioParameterTriggerEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390552,
+    "ast_hash": "4916093acf0d1c64996453d3ec530d6e",
+    "semantic_hash": "4916093acf0d1c64996453d3ec530d6e"
+  },
+  "Assets/Plugins/FMOD/src/EventHandler.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739056,
+    "ast_hash": "e4370b5bd1f9f86d3fa14e24b9958202",
+    "semantic_hash": "e4370b5bd1f9f86d3fa14e24b9958202"
+  },
+  "Assets/Plugins/FMOD/src/EventRefAttribute.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390568,
+    "ast_hash": "08cba3d51584cb6c7711ed498a24a586",
+    "semantic_hash": "08cba3d51584cb6c7711ed498a24a586"
+  },
+  "Assets/Plugins/FMOD/src/EventReference.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739058,
+    "ast_hash": "35732f1a6ef541e602328ac4caf61ec0",
+    "semantic_hash": "35732f1a6ef541e602328ac4caf61ec0"
+  },
+  "Assets/Plugins/FMOD/src/FMODEventPlayable.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390587,
+    "ast_hash": "cf5325f4ecba70b9f493e25cdb04bd32",
+    "semantic_hash": "cf5325f4ecba70b9f493e25cdb04bd32"
+  },
+  "Assets/Plugins/FMOD/src/FMODEventTrack.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390594,
+    "ast_hash": "5d71a1d4a082cdca32bedebfd30393ef",
+    "semantic_hash": "5d71a1d4a082cdca32bedebfd30393ef"
+  },
+  "Assets/Plugins/FMOD/src/FMODRuntimeManagerOnGUIHelper.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390602,
+    "ast_hash": "b58f9e478cb76dbf62cf1409f19bc9fc",
+    "semantic_hash": "b58f9e478cb76dbf62cf1409f19bc9fc"
+  },
+  "Assets/Plugins/FMOD/src/ParamRef.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390609,
+    "ast_hash": "fa6c8bb0422f4f6d5b5af2f2f7d59611",
+    "semantic_hash": "fa6c8bb0422f4f6d5b5af2f2f7d59611"
+  },
+  "Assets/Plugins/FMOD/src/ParamRefAttribute.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390618,
+    "ast_hash": "1f5e63264ece6b575dc336465d317e7a",
+    "semantic_hash": "1f5e63264ece6b575dc336465d317e7a"
+  },
+  "Assets/Plugins/FMOD/src/Platform.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390628,
+    "ast_hash": "2eb5ca06ef109689e1897e85eab13827",
+    "semantic_hash": "2eb5ca06ef109689e1897e85eab13827"
+  },
+  "Assets/Plugins/FMOD/src/PlatformDefault.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390635,
+    "ast_hash": "5fe6796f3e807c98f9564e646d19580c",
+    "semantic_hash": "5fe6796f3e807c98f9564e646d19580c"
+  },
+  "Assets/Plugins/FMOD/src/PlatformGroup.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739065,
+    "ast_hash": "4372d710702f1acf9e0d678734b33c1e",
+    "semantic_hash": "4372d710702f1acf9e0d678734b33c1e"
+  },
+  "Assets/Plugins/FMOD/src/PlatformMobileHigh.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390656,
+    "ast_hash": "08561cb798290c2faed18b07be70d33e",
+    "semantic_hash": "08561cb798290c2faed18b07be70d33e"
+  },
+  "Assets/Plugins/FMOD/src/PlatformMobileLow.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390666,
+    "ast_hash": "653e3e2912ba595e3d66d694b1524b53",
+    "semantic_hash": "653e3e2912ba595e3d66d694b1524b53"
+  },
+  "Assets/Plugins/FMOD/src/PlatformPlayInEditor.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390673,
+    "ast_hash": "62d05fd6667f075c89afb702b67a3d3c",
+    "semantic_hash": "62d05fd6667f075c89afb702b67a3d3c"
+  },
+  "Assets/Plugins/FMOD/src/RuntimeManager.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390683,
+    "ast_hash": "640907dbbccd413d6d35ff3e1848c90f",
+    "semantic_hash": "640907dbbccd413d6d35ff3e1848c90f"
+  },
+  "Assets/Plugins/FMOD/src/RuntimeUtils.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739069,
+    "ast_hash": "871bb68bfa028650fbfd6dd22be4ece0",
+    "semantic_hash": "871bb68bfa028650fbfd6dd22be4ece0"
+  },
+  "Assets/Plugins/FMOD/src/Settings.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390697,
+    "ast_hash": "7e23f9b79599d8994fec035084fcc29c",
+    "semantic_hash": "7e23f9b79599d8994fec035084fcc29c"
+  },
+  "Assets/Plugins/FMOD/src/StudioBankLoader.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390707,
+    "ast_hash": "085616a2406637f101a1bc4518f86c17",
+    "semantic_hash": "085616a2406637f101a1bc4518f86c17"
+  },
+  "Assets/Plugins/FMOD/src/StudioEventEmitter.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739072,
+    "ast_hash": "6d76acd21b0098191c15e74b2377f42f",
+    "semantic_hash": "6d76acd21b0098191c15e74b2377f42f"
+  },
+  "Assets/Plugins/FMOD/src/StudioGlobalParameterTrigger.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.739073,
+    "ast_hash": "b4735cd403d38705dc5614a951a163f9",
+    "semantic_hash": "b4735cd403d38705dc5614a951a163f9"
+  },
+  "Assets/Plugins/FMOD/src/StudioListener.cs": {
+    "mtime": 1790752460.0,
+    "seen": 1795710030.7390738,
+    "ast_hash": "b71aa9e33469bdca75f6b482280ee55a",
+    "semantic_hash": "b71aa9e33469bdca75f6b482280ee55a"
+  },
+  "Assets/Plugins/FMOD/src/StudioParameterTrigger.cs": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7390747,
+    "ast_hash": "a6a24626c16c05b556662fb5853632c0",
+    "semantic_hash": "a6a24626c16c05b556662fb5853632c0"
+  },
+  "Assets/Plugins/FMOD/src/fmod.cs": {
+    "mtime": 1789998839.0,
+    "seen": 1795710030.7390757,
+    "ast_hash": "52abe7f97ed03e3a2832aafb860dcf2e",
+    "semantic_hash": "52abe7f97ed03e3a2832aafb860dcf2e"
+  },
+  "Assets/Plugins/FMOD/src/fmod_dsp.cs": {
+    "mtime": 1789998670.0,
+    "seen": 1795710030.7390766,
+    "ast_hash": "86b28cd38aac6c94debaa481f00ae6e7",
+    "semantic_hash": "86b28cd38aac6c94debaa481f00ae6e7"
+  },
+  "Assets/Plugins/FMOD/src/fmod_errors.cs": {
+    "mtime": 1789998670.0,
+    "seen": 1795710030.7390773,
+    "ast_hash": "21db5aa5a07b0c90b4142d99036f0f68",
+    "semantic_hash": "21db5aa5a07b0c90b4142d99036f0f68"
+  },
+  "Assets/Plugins/FMOD/src/fmod_studio.cs": {
+    "mtime": 1789998705.0,
+    "seen": 1795710030.739078,
+    "ast_hash": "1e7915f6f01c65e354923f91b4a2f027",
+    "semantic_hash": "1e7915f6f01c65e354923f91b4a2f027"
+  },
+  "Assets/Scenes/MainMenuController.cs": {
+    "mtime": 1791821189.215927,
+    "seen": 1795710030.739079,
+    "ast_hash": "403c65e503a4c17df1d68a98aeee04cd",
+    "semantic_hash": "403c65e503a4c17df1d68a98aeee04cd"
+  },
+  "Assets/Scenes/MenuButtonEffect.cs": {
+    "mtime": 1791821189.2289677,
+    "seen": 1795710030.73908,
+    "ast_hash": "02adc81ac417b488c2d5bc50865ac918",
+    "semantic_hash": "02adc81ac417b488c2d5bc50865ac918"
+  },
+  "Assets/Scenes/script/GameMenuController.cs": {
+    "mtime": 1795268764.577517,
+    "seen": 1795710030.7390807,
+    "ast_hash": "c54adc9c3c75701585f2f7e030849853",
+    "semantic_hash": "c54adc9c3c75701585f2f7e030849853"
+  },
+  "Assets/Scenes/script/MenuAudioManager.cs": {
+    "mtime": 1795268763.2776737,
+    "seen": 1795710030.7390816,
+    "ast_hash": "3d7a173c04bb65b96f0a6beab162fde6",
+    "semantic_hash": "3d7a173c04bb65b96f0a6beab162fde6"
+  },
+  "Assets/Scenes/script/RollingDoor.cs": {
+    "mtime": 1795268809.1746156,
+    "seen": 1795710030.7390828,
+    "ast_hash": "92c4101f227267b025de37c71c0de81e",
+    "semantic_hash": "92c4101f227267b025de37c71c0de81e"
+  },
+  "Assets/Scenes/script/SurfaceInteractionAudio.cs": {
+    "mtime": 1795268814.0313547,
+    "seen": 1795710030.7390835,
+    "ast_hash": "6f35d333b70a861c4958e44a54f18444",
+    "semantic_hash": "6f35d333b70a861c4958e44a54f18444"
+  },
+  "Assets/Scenes/script/TVController.cs": {
+    "mtime": 1795268807.7878227,
+    "seen": 1795710030.7390842,
+    "ast_hash": "2dc4e1354cb5f7b5cc8b588699bb1293",
+    "semantic_hash": "2dc4e1354cb5f7b5cc8b588699bb1293"
+  },
+  "Assets/Scenes/script/TVRemote.cs": {
+    "mtime": 1795268810.2595296,
+    "seen": 1795710030.7390852,
+    "ast_hash": "01a7896e531a6e5eb5b7bf96afdf888e",
+    "semantic_hash": "01a7896e531a6e5eb5b7bf96afdf888e"
+  },
+  "Assets/Scripts/Audio/AudioManager.cs": {
+    "mtime": 1795268726.427903,
+    "seen": 1795710030.7390862,
+    "ast_hash": "9788c5de4ec2165e4c4e87a920c978c5",
+    "semantic_hash": "9788c5de4ec2165e4c4e87a920c978c5"
+  },
+  "Assets/Scripts/Audio/AudioSnapshotController.cs": {
+    "mtime": 1795271973.9211795,
+    "seen": 1795710030.7390869,
+    "ast_hash": "00f43bc7636eb2f90ad535014915d7f2",
+    "semantic_hash": "00f43bc7636eb2f90ad535014915d7f2"
+  },
+  "Assets/Scripts/HealthSystem/DamageSource.cs": {
+    "mtime": 1791706816.0,
+    "seen": 1795710030.7390878,
+    "ast_hash": "713ca6ab5ba925017885ea69a9e550e5",
+    "semantic_hash": "713ca6ab5ba925017885ea69a9e550e5"
+  },
+  "Assets/Scripts/HealthSystem/ExplosiveBarrel.cs": {
+    "mtime": 1791706940.0,
+    "seen": 1795710030.7390885,
+    "ast_hash": "448128af1871ff9f60351d7c619afa99",
+    "semantic_hash": "448128af1871ff9f60351d7c619afa99"
+  },
+  "Assets/Scripts/HealthSystem/PlayerFallDamage.cs": {
+    "mtime": 1791706850.0,
+    "seen": 1795710030.7390895,
+    "ast_hash": "af1e971ee0e0f0c76c5b93381255205d",
+    "semantic_hash": "af1e971ee0e0f0c76c5b93381255205d"
+  },
+  "Assets/Scripts/HealthSystem/PlayerHUD.cs": {
+    "mtime": 1791818818.4101503,
+    "seen": 1795710030.7390902,
+    "ast_hash": "b5ae860e5c4a871190ed2b7f54848dca",
+    "semantic_hash": "b5ae860e5c4a871190ed2b7f54848dca"
+  },
+  "Assets/Scripts/HealthSystem/PlayerHealth.cs": {
+    "mtime": 1795268802.7622194,
+    "seen": 1795710030.7390912,
+    "ast_hash": "f626b2c4abb1d44b9a4276059579609e",
+    "semantic_hash": "f626b2c4abb1d44b9a4276059579609e"
+  },
+  "Assets/Scripts/HealthSystem/ShootingTurret.cs": {
+    "mtime": 1791706949.0,
+    "seen": 1795710030.7390919,
+    "ast_hash": "07f8bc19c8954a52baa325b3f7f252bf",
+    "semantic_hash": "07f8bc19c8954a52baa325b3f7f252bf"
+  },
+  "Assets/Starter Assets/Editor/StarterAssetsDeployMenu.cs": {
+    "mtime": 1788526175.0,
+    "seen": 1795710030.739093,
+    "ast_hash": "841be6946f729c297b941d0e828a0ced",
+    "semantic_hash": "841be6946f729c297b941d0e828a0ced"
+  },
+  "Assets/Starter Assets/Editor/ThirdPersonStarterAssetsDeployMenu.cs": {
+    "mtime": 1788526159.0,
+    "seen": 1795710030.7390938,
+    "ast_hash": "97fd33e13da9e71ef815d2c193c4fd4a",
+    "semantic_hash": "97fd33e13da9e71ef815d2c193c4fd4a"
+  },
+  "Assets/Starter Assets/Editor/URPWizard/URPWizard.cs": {
+    "mtime": 1788526135.0,
+    "seen": 1795710030.7390947,
+    "ast_hash": "d751eb593ccec84e1055c69bbef8628d",
+    "semantic_hash": "d751eb593ccec84e1055c69bbef8628d"
+  },
+  "Assets/Starter Assets/Runtime/Common/BasicRigidBodyPush.cs": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7390954,
+    "ast_hash": "56e00769027165e328de40764a9989ca",
+    "semantic_hash": "56e00769027165e328de40764a9989ca"
+  },
+  "Assets/Starter Assets/Runtime/FirstPersonController/Scripts/FirstPersonController.cs": {
+    "mtime": 1788526130.0,
+    "seen": 1795710030.7390964,
+    "ast_hash": "9bb3432a92b9dd99e60eb468f1d76e89",
+    "semantic_hash": "9bb3432a92b9dd99e60eb468f1d76e89"
+  },
+  "Assets/Starter Assets/Runtime/InputSystem/StarterAssetsInputs.cs": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.739097,
+    "ast_hash": "c37323c84425b1264600020d34f30edb",
+    "semantic_hash": "c37323c84425b1264600020d34f30edb"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/Scripts/TouchscreenInput.cs": {
+    "mtime": 1788526135.0,
+    "seen": 1795710030.739098,
+    "ast_hash": "3ed336fd8deeab03e8dba23d5e27c5e3",
+    "semantic_hash": "3ed336fd8deeab03e8dba23d5e27c5e3"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/Scripts/Utilities/MobileDisableAutoSwitchControls.cs": {
+    "mtime": 1788526145.0,
+    "seen": 1795710030.7390988,
+    "ast_hash": "a6a672de6214546de704bb7883915e5e",
+    "semantic_hash": "a6a672de6214546de704bb7883915e5e"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/Scripts/VirtualInput.cs": {
+    "mtime": 1788526176.0,
+    "seen": 1795710030.7390997,
+    "ast_hash": "1c1666df34e7ae9caa459b6f99b81e11",
+    "semantic_hash": "1c1666df34e7ae9caa459b6f99b81e11"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Scripts/ThirdPersonController.cs": {
+    "mtime": 1789464594.0,
+    "seen": 1795710030.7391005,
+    "ast_hash": "4fe8a4c7b205ba706075e684bc8b4687",
+    "semantic_hash": "4fe8a4c7b205ba706075e684bc8b4687"
+  },
+  "Assets/TextMesh Pro/Sprites/EmojiOne.json": {
+    "mtime": 1690040293.0,
+    "seen": 1795710030.7391014,
+    "ast_hash": "3cc172b271fdc3fdfad5e6c2c8c65a33",
+    "semantic_hash": "3cc172b271fdc3fdfad5e6c2c8c65a33"
+  },
+  "Packages/manifest.json": {
+    "mtime": 1795271643.2382789,
+    "seen": 1795710030.7391021,
+    "ast_hash": "2e8f8fcc36733b97702655ebc2b4a10c",
+    "semantic_hash": "2e8f8fcc36733b97702655ebc2b4a10c"
+  },
+  "Packages/packages-lock.json": {
+    "mtime": 1795271643.2437837,
+    "seen": 1795710030.739103,
+    "ast_hash": "b085a27e75f6cdef205e1baf9ab80f06",
+    "semantic_hash": "b085a27e75f6cdef205e1baf9ab80f06"
+  },
+  "ProjectSettings/SceneTemplateSettings.json": {
+    "mtime": 1789229323.478829,
+    "seen": 1795710030.739104,
+    "ast_hash": "eeb26e313b89cd9334b828428a4847ef",
+    "semantic_hash": "eeb26e313b89cd9334b828428a4847ef"
+  },
+  "AUDIO_SYSTEM_GUIDE.md": {
+    "mtime": 1795271975.7872643,
+    "seen": 1795710030.7391047,
+    "ast_hash": "bb7eeb6d7cd03782cbf439e406a1ae75",
+    "semantic_hash": "bb7eeb6d7cd03782cbf439e406a1ae75"
+  },
+  "Assets/Easy Weapons/Readme.txt": {
+    "mtime": 1789802241.976874,
+    "seen": 1795710030.7391057,
+    "ast_hash": "ee683382324fbcf0d04e6d3814a194a4",
+    "semantic_hash": "ee683382324fbcf0d04e6d3814a194a4"
+  },
+  "Assets/Plugins/FMOD/LICENSE.txt": {
+    "mtime": 1789998673.0,
+    "seen": 1795710030.7391067,
+    "ast_hash": "d121327aab5c18fd70aa56ea0cd3f67e",
+    "semantic_hash": "d121327aab5c18fd70aa56ea0cd3f67e"
+  },
+  "Assets/Plugins/FMOD/README.txt": {
+    "mtime": 1789998696.0,
+    "seen": 1795710030.7391074,
+    "ast_hash": "25ae593abad27ac2cdf8d020c657d2f7",
+    "semantic_hash": "25ae593abad27ac2cdf8d020c657d2f7"
+  },
+  "Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt": {
+    "mtime": 1690040293.0,
+    "seen": 1795710030.7391083,
+    "ast_hash": "a4b00b7892bfb2fc9398e7f292af5b3d",
+    "semantic_hash": "a4b00b7892bfb2fc9398e7f292af5b3d"
+  },
+  "Assets/TextMesh Pro/Resources/LineBreaking Following Characters.txt": {
+    "mtime": 1690040293.0,
+    "seen": 1795710030.7391093,
+    "ast_hash": "345c77ed32179f5f982dcf8e2b1d92af",
+    "semantic_hash": "345c77ed32179f5f982dcf8e2b1d92af"
+  },
+  "Assets/TextMesh Pro/Resources/LineBreaking Leading Characters.txt": {
+    "mtime": 1690040293.0,
+    "seen": 1795710030.7391105,
+    "ast_hash": "d52dd40acd32a62df3bc764b1e783ddf",
+    "semantic_hash": "d52dd40acd32a62df3bc764b1e783ddf"
+  },
+  "Assets/TextMesh Pro/Sprites/EmojiOne Attribution.txt": {
+    "mtime": 1690040293.0,
+    "seen": 1795710030.7391112,
+    "ast_hash": "7590fa7ca767331d4e77ab3230efb933",
+    "semantic_hash": "7590fa7ca767331d4e77ab3230efb933"
+  },
+  "CODEBASE_SUMMARY.md": {
+    "mtime": 1791707964.8832984,
+    "seen": 1795710030.7391121,
+    "ast_hash": "5b031c4f97084d98158124f850ba1684",
+    "semantic_hash": "5b031c4f97084d98158124f850ba1684"
+  },
+  "HOANG_SCENE_SETUP.md": {
+    "mtime": 1791816847.0596814,
+    "seen": 1795710030.7391129,
+    "ast_hash": "1e462314945c15ed29d7132ee0bf9af5",
+    "semantic_hash": "1e462314945c15ed29d7132ee0bf9af5"
+  },
+  "ProjectSettings/ProjectVersion.txt": {
+    "mtime": 1791818426.679559,
+    "seen": 1795710030.739114,
+    "ast_hash": "8e859d354277ae40702acf1648e612b2",
+    "semantic_hash": "8e859d354277ae40702acf1648e612b2"
+  },
+  "Assets/Easy Weapons/Scripts/Easy Camera Shake/Readme.pdf": {
+    "mtime": 1789802241.984078,
+    "seen": 1795710030.7391148,
+    "ast_hash": "0370901341af6611a757159916ccb31e",
+    "semantic_hash": "0370901341af6611a757159916ccb31e"
+  },
+  "Assets/LightingManager_Assets/Documentation.pdf": {
+    "mtime": 1687284374.0,
+    "seen": 1795710030.7391157,
+    "ast_hash": "ad37401341561d5f8331e3e1e43a92d2",
+    "semantic_hash": "ad37401341561d5f8331e3e1e43a92d2"
+  },
+  "Assets/Easy Weapons/Extra/Bomb_Launcher/Textures/bomb_launcher_diffuse+spec.png": {
+    "mtime": 1789802241.7287536,
+    "seen": 1795710030.7391164,
+    "ast_hash": "d20f57eb63c57c56aeaca7661ba84610",
+    "semantic_hash": "d20f57eb63c57c56aeaca7661ba84610"
+  },
+  "Assets/Easy Weapons/Extra/Bomb_Launcher/Textures/bomb_launcher_normal.png": {
+    "mtime": 1789802241.7317703,
+    "seen": 1795710030.7391176,
+    "ast_hash": "6b8db3f8cc97978101f7f83cdc6b2775",
+    "semantic_hash": "6b8db3f8cc97978101f7f83cdc6b2775"
+  },
+  "Assets/Easy Weapons/Extra/Energy_Gun_Model/Textures/energy_gun_diffuse+specular.png": {
+    "mtime": 1789802241.7377613,
+    "seen": 1795710030.7391183,
+    "ast_hash": "bf318b2375357af20b3e2c497a29b277",
+    "semantic_hash": "bf318b2375357af20b3e2c497a29b277"
+  },
+  "Assets/Easy Weapons/Extra/Energy_Gun_Model/Textures/energy_gun_normal.png": {
+    "mtime": 1789802241.7406423,
+    "seen": 1795710030.7391193,
+    "ast_hash": "13f618005ace78a356595ae7a0bd58a3",
+    "semantic_hash": "13f618005ace78a356595ae7a0bd58a3"
+  },
+  "Assets/Easy Weapons/Extra/Laser_Gun_Model/Textures/laser_gun_diffuse+specular.png": {
+    "mtime": 1789802241.7451885,
+    "seen": 1795710030.7391202,
+    "ast_hash": "9a9fdab659a87d99b0b52904b68d856f",
+    "semantic_hash": "9a9fdab659a87d99b0b52904b68d856f"
+  },
+  "Assets/Easy Weapons/Extra/Laser_Gun_Model/Textures/laser_gun_normal.png": {
+    "mtime": 1789802241.7497246,
+    "seen": 1795710030.7391212,
+    "ast_hash": "9ffef669488687b3b9f0354599d3645c",
+    "semantic_hash": "9ffef669488687b3b9f0354599d3645c"
+  },
+  "Assets/Easy Weapons/Extra/M4_Model/Source/M4_Diffuse+Specular.png": {
+    "mtime": 1789802241.7618866,
+    "seen": 1795710030.7391222,
+    "ast_hash": "ed1309fc83b0aabc628df0aba195b444",
+    "semantic_hash": "ed1309fc83b0aabc628df0aba195b444"
+  },
+  "Assets/Easy Weapons/Extra/M4_Model/Source/M4_Diffuse.png": {
+    "mtime": 1789802241.76769,
+    "seen": 1795710030.7391233,
+    "ast_hash": "070d9c608132958cc78d8bae3a26e8bb",
+    "semantic_hash": "070d9c608132958cc78d8bae3a26e8bb"
+  },
+  "Assets/Easy Weapons/Extra/M4_Model/Source/M4_Normal.png": {
+    "mtime": 1789802241.7787423,
+    "seen": 1795710030.7391243,
+    "ast_hash": "a776a33ac30a5d521301ebfd01ae0978",
+    "semantic_hash": "a776a33ac30a5d521301ebfd01ae0978"
+  },
+  "Assets/Easy Weapons/Extra/M79_Grenade_Launcher_Model/Textures/M79_diffuse+specular.png": {
+    "mtime": 1789802241.7899654,
+    "seen": 1795710030.7391253,
+    "ast_hash": "600f41f288b75440c30e7430bca2f2e9",
+    "semantic_hash": "600f41f288b75440c30e7430bca2f2e9"
+  },
+  "Assets/Easy Weapons/Extra/M79_Grenade_Launcher_Model/Textures/M79_normal.png": {
+    "mtime": 1789802241.794946,
+    "seen": 1795710030.739126,
+    "ast_hash": "0c6a8ad5aadc419d982f2017db93a119",
+    "semantic_hash": "0c6a8ad5aadc419d982f2017db93a119"
+  },
+  "Assets/Easy Weapons/Extra/Pistol_Model/Textures/pistol_diffuse+specular.png": {
+    "mtime": 1789802241.8018467,
+    "seen": 1795710030.7391272,
+    "ast_hash": "3782ab19715fad8e91c13c52139013b6",
+    "semantic_hash": "3782ab19715fad8e91c13c52139013b6"
+  },
+  "Assets/Easy Weapons/Extra/Pistol_Model/Textures/pistol_normal.png": {
+    "mtime": 1789802241.8058462,
+    "seen": 1795710030.739128,
+    "ast_hash": "76b05befc271e2225dce05201d4c026f",
+    "semantic_hash": "76b05befc271e2225dce05201d4c026f"
+  },
+  "Assets/Easy Weapons/Extra/Rocket_Launcher_Model/Textures/rocket_launcher_diffuse+specular.png": {
+    "mtime": 1789802241.8139608,
+    "seen": 1795710030.7391288,
+    "ast_hash": "0492e74fa17aa94157ca40005959b292",
+    "semantic_hash": "0492e74fa17aa94157ca40005959b292"
+  },
+  "Assets/Easy Weapons/Extra/Rocket_Launcher_Model/Textures/rocket_launcher_normal.png": {
+    "mtime": 1789802241.8187315,
+    "seen": 1795710030.7391336,
+    "ast_hash": "8b85c6e990e80311eac94edb2b80e47e",
+    "semantic_hash": "8b85c6e990e80311eac94edb2b80e47e"
+  },
+  "Assets/Easy Weapons/Extra/Shotgun_Model/Textures/shotgun_diffuse+specular.png": {
+    "mtime": 1789802241.824324,
+    "seen": 1795710030.7391348,
+    "ast_hash": "4a9cb1c2198d587a2ba171fb5f733912",
+    "semantic_hash": "4a9cb1c2198d587a2ba171fb5f733912"
+  },
+  "Assets/Easy Weapons/Extra/Shotgun_Model/Textures/shotgun_normal.png": {
+    "mtime": 1789802241.8287573,
+    "seen": 1795710030.739136,
+    "ast_hash": "6e8393cd1518867ee32fb82a2b89ef14",
+    "semantic_hash": "6e8393cd1518867ee32fb82a2b89ef14"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_1.png": {
+    "mtime": 1789802241.8693407,
+    "seen": 1795710030.7391367,
+    "ast_hash": "fa865fd67ccea3b25c95b13804913996",
+    "semantic_hash": "fa865fd67ccea3b25c95b13804913996"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_10.png": {
+    "mtime": 1789802241.8718183,
+    "seen": 1795710030.739138,
+    "ast_hash": "1c9da644c6d5c53ad779105d31f89a08",
+    "semantic_hash": "1c9da644c6d5c53ad779105d31f89a08"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_10_normal.png": {
+    "mtime": 1789802241.8748171,
+    "seen": 1795710030.7391388,
+    "ast_hash": "d6d0f150e06f5bda74caa763faf88af6",
+    "semantic_hash": "d6d0f150e06f5bda74caa763faf88af6"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_11.png": {
+    "mtime": 1789802241.875818,
+    "seen": 1795710030.7391396,
+    "ast_hash": "f9337602619744bf0ed265c3af372d09",
+    "semantic_hash": "f9337602619744bf0ed265c3af372d09"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_11_normal.png": {
+    "mtime": 1789802241.8773038,
+    "seen": 1795710030.7391405,
+    "ast_hash": "e7d8ae176dc6027322355f2d6f0e1d06",
+    "semantic_hash": "e7d8ae176dc6027322355f2d6f0e1d06"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_12.png": {
+    "mtime": 1789802241.8793156,
+    "seen": 1795710030.7391415,
+    "ast_hash": "af3dda1f08d32fa272bea4867e806d8d",
+    "semantic_hash": "af3dda1f08d32fa272bea4867e806d8d"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_12_normal.png": {
+    "mtime": 1789802241.8793156,
+    "seen": 1795710030.7391424,
+    "ast_hash": "230583d681d8b34fd546ea25585b2371",
+    "semantic_hash": "230583d681d8b34fd546ea25585b2371"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_13.png": {
+    "mtime": 1789802241.8822165,
+    "seen": 1795710030.7391434,
+    "ast_hash": "ddc4c0d3ab64a505a8c52fa64ef64079",
+    "semantic_hash": "ddc4c0d3ab64a505a8c52fa64ef64079"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_13_normal.png": {
+    "mtime": 1789802241.8836699,
+    "seen": 1795710030.739144,
+    "ast_hash": "7ce287c265e6259275a98a262469fa87",
+    "semantic_hash": "7ce287c265e6259275a98a262469fa87"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_14.png": {
+    "mtime": 1789802241.8883226,
+    "seen": 1795710030.739145,
+    "ast_hash": "605e106fcfecc49bc91af1daa0bf049a",
+    "semantic_hash": "605e106fcfecc49bc91af1daa0bf049a"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_14_normal.png": {
+    "mtime": 1789802241.89033,
+    "seen": 1795710030.739146,
+    "ast_hash": "e94e9eb37d79c18cf0f493f6e1c8da27",
+    "semantic_hash": "e94e9eb37d79c18cf0f493f6e1c8da27"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_15.png": {
+    "mtime": 1789802241.8948267,
+    "seen": 1795710030.739147,
+    "ast_hash": "c74cceee399b985abcb5a6d6831f17ff",
+    "semantic_hash": "c74cceee399b985abcb5a6d6831f17ff"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_15_normal.png": {
+    "mtime": 1789802241.8968246,
+    "seen": 1795710030.7391481,
+    "ast_hash": "88e394a28e71c77588fadd4afa41f4c5",
+    "semantic_hash": "88e394a28e71c77588fadd4afa41f4c5"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_16.png": {
+    "mtime": 1789802241.9005933,
+    "seen": 1795710030.739149,
+    "ast_hash": "bc65e364fbf6cd22ac06a7781c938eb7",
+    "semantic_hash": "bc65e364fbf6cd22ac06a7781c938eb7"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_16_normal.png": {
+    "mtime": 1789802241.9020543,
+    "seen": 1795710030.7391498,
+    "ast_hash": "fd8152ac88a45c09635375d8208c9145",
+    "semantic_hash": "fd8152ac88a45c09635375d8208c9145"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_1_normal.png": {
+    "mtime": 1789802241.9035263,
+    "seen": 1795710030.7391508,
+    "ast_hash": "5bb3e9fd1f4bd5abc4090e28a025fe08",
+    "semantic_hash": "5bb3e9fd1f4bd5abc4090e28a025fe08"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_2.png": {
+    "mtime": 1789802241.905535,
+    "seen": 1795710030.739152,
+    "ast_hash": "cb36e1b40a1d0e9cd1442c51bc7df7c9",
+    "semantic_hash": "cb36e1b40a1d0e9cd1442c51bc7df7c9"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_2_normal.png": {
+    "mtime": 1789802241.9077013,
+    "seen": 1795710030.7391539,
+    "ast_hash": "472a7f4f4634120b635c71d89dc9bde4",
+    "semantic_hash": "472a7f4f4634120b635c71d89dc9bde4"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_3.png": {
+    "mtime": 1789802241.9097166,
+    "seen": 1795710030.739155,
+    "ast_hash": "829ab324a4bbc287d508f9253652df57",
+    "semantic_hash": "829ab324a4bbc287d508f9253652df57"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_3_normal.png": {
+    "mtime": 1789802241.9117153,
+    "seen": 1795710030.7391558,
+    "ast_hash": "d9215ae5b1a763c88ee8a0480cfb8b22",
+    "semantic_hash": "d9215ae5b1a763c88ee8a0480cfb8b22"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_4.png": {
+    "mtime": 1789802241.9147162,
+    "seen": 1795710030.7391567,
+    "ast_hash": "230c677e1b65b37ba5b815fbe7cfc9eb",
+    "semantic_hash": "230c677e1b65b37ba5b815fbe7cfc9eb"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_4_normal.png": {
+    "mtime": 1789802241.9169405,
+    "seen": 1795710030.7391574,
+    "ast_hash": "9403830ce6b1a1e478766fc15c5d9211",
+    "semantic_hash": "9403830ce6b1a1e478766fc15c5d9211"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_5.png": {
+    "mtime": 1789802241.919293,
+    "seen": 1795710030.7391586,
+    "ast_hash": "01447aabdb838449aa8f4ec277743552",
+    "semantic_hash": "01447aabdb838449aa8f4ec277743552"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_5_normal.png": {
+    "mtime": 1789802241.9217327,
+    "seen": 1795710030.7391593,
+    "ast_hash": "4dfa6499af5c2c09e70521e6e64f7e1e",
+    "semantic_hash": "4dfa6499af5c2c09e70521e6e64f7e1e"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_6.png": {
+    "mtime": 1789802241.924745,
+    "seen": 1795710030.7391603,
+    "ast_hash": "96702412b2d657c4e0e23cab24408b29",
+    "semantic_hash": "96702412b2d657c4e0e23cab24408b29"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_6_normal.png": {
+    "mtime": 1789802241.92596,
+    "seen": 1795710030.739161,
+    "ast_hash": "3d42bd0b66f3f63c0b6e440620f28c00",
+    "semantic_hash": "3d42bd0b66f3f63c0b6e440620f28c00"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_7.png": {
+    "mtime": 1789802241.9305043,
+    "seen": 1795710030.7391622,
+    "ast_hash": "8ded95ee48debf835627359a296d876f",
+    "semantic_hash": "8ded95ee48debf835627359a296d876f"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_7_normal.png": {
+    "mtime": 1789802241.9315062,
+    "seen": 1795710030.739163,
+    "ast_hash": "6ed27ccbd2c1c9e3fd30230aa34e4961",
+    "semantic_hash": "6ed27ccbd2c1c9e3fd30230aa34e4961"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_8.png": {
+    "mtime": 1789802241.934005,
+    "seen": 1795710030.7391639,
+    "ast_hash": "813cb5e28825ebe633bd1af64147396e",
+    "semantic_hash": "813cb5e28825ebe633bd1af64147396e"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_8_normal.png": {
+    "mtime": 1789802241.9360046,
+    "seen": 1795710030.7391646,
+    "ast_hash": "5d4e840321ef841d6fa291f586ee3de1",
+    "semantic_hash": "5d4e840321ef841d6fa291f586ee3de1"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_9.png": {
+    "mtime": 1789802241.9395256,
+    "seen": 1795710030.7391658,
+    "ast_hash": "d52a5824e2e426b9dfe4807d43a36fb4",
+    "semantic_hash": "d52a5824e2e426b9dfe4807d43a36fb4"
+  },
+  "Assets/Easy Weapons/Prefabs/Bullet Hole Decals/Textures/bullet_hole_9_normal.png": {
+    "mtime": 1789802241.9428434,
+    "seen": 1795710030.7391665,
+    "ast_hash": "29b9e0a6e0074b432ab9561240dc4510",
+    "semantic_hash": "29b9e0a6e0074b432ab9561240dc4510"
+  },
+  "Assets/Easy Weapons/Textures/Bullet Holes/bullet_hole_1.png": {
+    "mtime": 1789802242.0388074,
+    "seen": 1795710030.7391672,
+    "ast_hash": "b72be37e730b0bca9b2abb6fd0048db2",
+    "semantic_hash": "b72be37e730b0bca9b2abb6fd0048db2"
+  },
+  "Assets/Easy Weapons/Textures/Bullet Holes/bullet_hole_2.png": {
+    "mtime": 1789802242.0402546,
+    "seen": 1795710030.7391682,
+    "ast_hash": "d82a1b7ae4dca2d6b429463676ec5d98",
+    "semantic_hash": "d82a1b7ae4dca2d6b429463676ec5d98"
+  },
+  "Assets/Easy Weapons/Textures/Bullet Holes/bullet_hole_3.png": {
+    "mtime": 1789802242.0422637,
+    "seen": 1795710030.7391691,
+    "ast_hash": "7d52800fd94a1b02267b46b9bca50cbc",
+    "semantic_hash": "7d52800fd94a1b02267b46b9bca50cbc"
+  },
+  "Assets/Easy Weapons/Textures/Bullet Holes/bullet_hole_4.png": {
+    "mtime": 1789802242.0452623,
+    "seen": 1795710030.7391698,
+    "ast_hash": "86eccca7f44583ee8ce8310d3f11715c",
+    "semantic_hash": "86eccca7f44583ee8ce8310d3f11715c"
+  },
+  "Assets/Easy Weapons/Textures/Bullet Holes/bullet_hole_5.png": {
+    "mtime": 1789802242.0507834,
+    "seen": 1795710030.7391708,
+    "ast_hash": "64c07d854808bf35c056b789638110bf",
+    "semantic_hash": "64c07d854808bf35c056b789638110bf"
+  },
+  "Assets/Easy Weapons/Textures/Bullet Holes/bullet_hole_6.png": {
+    "mtime": 1789802242.056786,
+    "seen": 1795710030.7391715,
+    "ast_hash": "51acd3ac64aa92349c23334fceaaf023",
+    "semantic_hash": "51acd3ac64aa92349c23334fceaaf023"
+  },
+  "Assets/Easy Weapons/Textures/Bullet Holes/bullet_hole_7.png": {
+    "mtime": 1789802242.0603187,
+    "seen": 1795710030.7391727,
+    "ast_hash": "24b581a00fc1c98fa7f0a1ac5089994c",
+    "semantic_hash": "24b581a00fc1c98fa7f0a1ac5089994c"
+  },
+  "Assets/Easy Weapons/Textures/Crosshairs/Extra/crosshair_2.png": {
+    "mtime": 1789802242.0613105,
+    "seen": 1795710030.7391734,
+    "ast_hash": "985b9baa421b99ec024c931ab52e5cfb",
+    "semantic_hash": "985b9baa421b99ec024c931ab52e5cfb"
+  },
+  "Assets/Easy Weapons/Textures/Crosshairs/Extra/crosshair_3.png": {
+    "mtime": 1789802242.0623138,
+    "seen": 1795710030.7391744,
+    "ast_hash": "017eecab909088f557b6dff148081876",
+    "semantic_hash": "017eecab909088f557b6dff148081876"
+  },
+  "Assets/Easy Weapons/Textures/Crosshairs/Extra/crosshairs_1.png": {
+    "mtime": 1789802242.0623138,
+    "seen": 1795710030.7391753,
+    "ast_hash": "ada62b9fbcfabd1d38de6ddc76d0c738",
+    "semantic_hash": "ada62b9fbcfabd1d38de6ddc76d0c738"
+  },
+  "Assets/Easy Weapons/Textures/Crosshairs/solid_black.png": {
+    "mtime": 1789802242.063326,
+    "seen": 1795710030.7391763,
+    "ast_hash": "041f348b71d61f60d20ccbbf17c19145",
+    "semantic_hash": "041f348b71d61f60d20ccbbf17c19145"
+  },
+  "Assets/Easy Weapons/Textures/Crosshairs/solid_red.png": {
+    "mtime": 1789802242.063326,
+    "seen": 1795710030.739177,
+    "ast_hash": "9863e8f48ff90beacd0200a6c008518b",
+    "semantic_hash": "9863e8f48ff90beacd0200a6c008518b"
+  },
+  "Assets/Easy Weapons/Textures/Crosshairs/solid_white.png": {
+    "mtime": 1789802242.0643408,
+    "seen": 1795710030.7391777,
+    "ast_hash": "7bcce3a1182d90d80abc8911b325bd8e",
+    "semantic_hash": "7bcce3a1182d90d80abc8911b325bd8e"
+  },
+  "Assets/Easy Weapons/Textures/Environment/black_grid.png": {
+    "mtime": 1789802242.1202009,
+    "seen": 1795710030.7391787,
+    "ast_hash": "cabd5f186c1dd6602567b8e5c3a64ebc",
+    "semantic_hash": "cabd5f186c1dd6602567b8e5c3a64ebc"
+  },
+  "Assets/Easy Weapons/Textures/Environment/concrete.png": {
+    "mtime": 1789802242.125201,
+    "seen": 1795710030.7391798,
+    "ast_hash": "dab3e5d1cd91bb470eb8ba227b347e3e",
+    "semantic_hash": "dab3e5d1cd91bb470eb8ba227b347e3e"
+  },
+  "Assets/Easy Weapons/Textures/Environment/wood.png": {
+    "mtime": 1789802242.1287959,
+    "seen": 1795710030.7391808,
+    "ast_hash": "582c22a52b4b6ef207905691f435c28c",
+    "semantic_hash": "582c22a52b4b6ef207905691f435c28c"
+  },
+  "Assets/Easy Weapons/Textures/Lasers/laser_1.png": {
+    "mtime": 1789802242.1298056,
+    "seen": 1795710030.7391815,
+    "ast_hash": "70f417fbbae4447b3c57dbfba85c95d7",
+    "semantic_hash": "70f417fbbae4447b3c57dbfba85c95d7"
+  },
+  "Assets/Easy Weapons/Textures/Lasers/laser_2.png": {
+    "mtime": 1789802242.1318157,
+    "seen": 1795710030.7391827,
+    "ast_hash": "37b68c4f5c8ab6eb8c45c423571f9c1c",
+    "semantic_hash": "37b68c4f5c8ab6eb8c45c423571f9c1c"
+  },
+  "Assets/Easy Weapons/Textures/Lasers/laser_3.png": {
+    "mtime": 1789802242.1328158,
+    "seen": 1795710030.7391834,
+    "ast_hash": "9ccb67ba081cf2a2ac0f59700257a14f",
+    "semantic_hash": "9ccb67ba081cf2a2ac0f59700257a14f"
+  },
+  "Assets/Easy Weapons/Textures/Particles/SteamBlur 1.png": {
+    "mtime": 1789802242.1350694,
+    "seen": 1795710030.7391844,
+    "ast_hash": "03a43c52eb9c7b2d8d48045cde69f856",
+    "semantic_hash": "03a43c52eb9c7b2d8d48045cde69f856"
+  },
+  "Assets/LightingManager_Assets/Skyboxes/cubemap.png": {
+    "mtime": 1687284374.0,
+    "seen": 1795710030.7391853,
+    "ast_hash": "7ae8fac41aab9fdb69739d69d3b89ed9",
+    "semantic_hash": "7ae8fac41aab9fdb69739d69d3b89ed9"
+  },
+  "Assets/Plugins/FMOD/images/AddIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391863,
+    "ast_hash": "1d39d054cb54361f789027bdd6433173",
+    "semantic_hash": "1d39d054cb54361f789027bdd6433173"
+  },
+  "Assets/Plugins/FMOD/images/ArrowIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391872,
+    "ast_hash": "fe0e21f41bd3d463af682ed577ca17e3",
+    "semantic_hash": "fe0e21f41bd3d463af682ed577ca17e3"
+  },
+  "Assets/Plugins/FMOD/images/BankIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.739188,
+    "ast_hash": "7205a3cb1f9730afa7db5a75300a9825",
+    "semantic_hash": "7205a3cb1f9730afa7db5a75300a9825"
+  },
+  "Assets/Plugins/FMOD/images/Border.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.739189,
+    "ast_hash": "32f3800a8c263d60438c0fc63b5232b7",
+    "semantic_hash": "32f3800a8c263d60438c0fc63b5232b7"
+  },
+  "Assets/Plugins/FMOD/images/BrowserIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391899,
+    "ast_hash": "659577c5786598818a7b180249cef648",
+    "semantic_hash": "659577c5786598818a7b180249cef648"
+  },
+  "Assets/Plugins/FMOD/images/ContinuousParameterIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391906,
+    "ast_hash": "4f0e407431ed7f3ce9094ad4345653d7",
+    "semantic_hash": "4f0e407431ed7f3ce9094ad4345653d7"
+  },
+  "Assets/Plugins/FMOD/images/CopyIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391915,
+    "ast_hash": "baf2e788becb9942a5e34676d11bd716",
+    "semantic_hash": "baf2e788becb9942a5e34676d11bd716"
+  },
+  "Assets/Plugins/FMOD/images/CrossYellow.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391922,
+    "ast_hash": "ece2c1ebb26f71fe55c17d154c29cfce",
+    "semantic_hash": "ece2c1ebb26f71fe55c17d154c29cfce"
+  },
+  "Assets/Plugins/FMOD/images/Delete.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391932,
+    "ast_hash": "656a408b4608be3598bfc4e085d2730a",
+    "semantic_hash": "656a408b4608be3598bfc4e085d2730a"
+  },
+  "Assets/Plugins/FMOD/images/DiscreteParameterIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391942,
+    "ast_hash": "00c105fe66c3af97b36b3df848d1b16f",
+    "semantic_hash": "00c105fe66c3af97b36b3df848d1b16f"
+  },
+  "Assets/Plugins/FMOD/images/EventIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391949,
+    "ast_hash": "58f00cba998a630c0f380357c607bd36",
+    "semantic_hash": "58f00cba998a630c0f380357c607bd36"
+  },
+  "Assets/Plugins/FMOD/images/FMODLogoBlack.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391958,
+    "ast_hash": "6fc541b0e8ef09d8497c9d684ad76be7",
+    "semantic_hash": "6fc541b0e8ef09d8497c9d684ad76be7"
+  },
+  "Assets/Plugins/FMOD/images/FMODLogoWhite.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.739197,
+    "ast_hash": "77c4bbb086ac774c974a9a94436ce61e",
+    "semantic_hash": "77c4bbb086ac774c974a9a94436ce61e"
+  },
+  "Assets/Plugins/FMOD/images/FolderIconClosed.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391977,
+    "ast_hash": "f17a9e864161a2925d98c63e702f2baf",
+    "semantic_hash": "f17a9e864161a2925d98c63e702f2baf"
+  },
+  "Assets/Plugins/FMOD/images/FolderIconOpen.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391987,
+    "ast_hash": "840e630c13531c31ae20dddac1023c62",
+    "semantic_hash": "840e630c13531c31ae20dddac1023c62"
+  },
+  "Assets/Plugins/FMOD/images/LabeledParameterIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7391994,
+    "ast_hash": "a77c9c5a614f1b5a18074b2ec4fbbe02",
+    "semantic_hash": "a77c9c5a614f1b5a18074b2ec4fbbe02"
+  },
+  "Assets/Plugins/FMOD/images/LevelMeter.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392006,
+    "ast_hash": "79c344273d90496638cd0ae1236df3f2",
+    "semantic_hash": "79c344273d90496638cd0ae1236df3f2"
+  },
+  "Assets/Plugins/FMOD/images/LevelMeterOff.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392013,
+    "ast_hash": "0a81eea1b7be3e0e64812c4eb926259b",
+    "semantic_hash": "0a81eea1b7be3e0e64812c4eb926259b"
+  },
+  "Assets/Plugins/FMOD/images/NotFound.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392023,
+    "ast_hash": "e6deae8424b1ee9dd34e3d3caf844811",
+    "semantic_hash": "e6deae8424b1ee9dd34e3d3caf844811"
+  },
+  "Assets/Plugins/FMOD/images/Preview.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.739203,
+    "ast_hash": "676ba65daef3090f80e828b86dc5c8ec",
+    "semantic_hash": "676ba65daef3090f80e828b86dc5c8ec"
+  },
+  "Assets/Plugins/FMOD/images/PreviewEmitter.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392042,
+    "ast_hash": "a46050bb81244a6eb6572ec57ae33393",
+    "semantic_hash": "a46050bb81244a6eb6572ec57ae33393"
+  },
+  "Assets/Plugins/FMOD/images/SearchIconBlack.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.739205,
+    "ast_hash": "23c236dbd1607de70e846606df699244",
+    "semantic_hash": "23c236dbd1607de70e846606df699244"
+  },
+  "Assets/Plugins/FMOD/images/SelectedAlt.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392058,
+    "ast_hash": "8a5c3319b3ec18ad2d9a7fc2da1a2fa2",
+    "semantic_hash": "8a5c3319b3ec18ad2d9a7fc2da1a2fa2"
+  },
+  "Assets/Plugins/FMOD/images/SnapshotIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392066,
+    "ast_hash": "726fae3675c98be8dd633fde77066374",
+    "semantic_hash": "726fae3675c98be8dd633fde77066374"
+  },
+  "Assets/Plugins/FMOD/images/StudioIcon.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392075,
+    "ast_hash": "e1aa95d0b1165e2b334ca9e0fa3fa7c4",
+    "semantic_hash": "e1aa95d0b1165e2b334ca9e0fa3fa7c4"
+  },
+  "Assets/Plugins/FMOD/images/TickGreen.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392082,
+    "ast_hash": "417793b23224e5f89c0c3ee0863a4cee",
+    "semantic_hash": "417793b23224e5f89c0c3ee0863a4cee"
+  },
+  "Assets/Plugins/FMOD/images/TransportOpen.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392092,
+    "ast_hash": "ea600e363efc2ec24150632a47420ba8",
+    "semantic_hash": "ea600e363efc2ec24150632a47420ba8"
+  },
+  "Assets/Plugins/FMOD/images/TransportPlayButtonOff.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.73921,
+    "ast_hash": "0ccce08645e97685f25ed9ae7bdc5f6e",
+    "semantic_hash": "0ccce08645e97685f25ed9ae7bdc5f6e"
+  },
+  "Assets/Plugins/FMOD/images/TransportPlayButtonOn.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.739211,
+    "ast_hash": "7da3d69d9b7a6008463751eadee3d5b1",
+    "semantic_hash": "7da3d69d9b7a6008463751eadee3d5b1"
+  },
+  "Assets/Plugins/FMOD/images/TransportStopButtonOff.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392118,
+    "ast_hash": "f9ac171a3fec3fdeb72396cb3ba60d08",
+    "semantic_hash": "f9ac171a3fec3fdeb72396cb3ba60d08"
+  },
+  "Assets/Plugins/FMOD/images/TransportStopButtonOn.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392128,
+    "ast_hash": "87854ca80b7324b00348e49b7a06839e",
+    "semantic_hash": "87854ca80b7324b00348e49b7a06839e"
+  },
+  "Assets/Plugins/FMOD/images/Wrench.png": {
+    "mtime": 1789998695.0,
+    "seen": 1795710030.7392135,
+    "ast_hash": "ada9e3fda25590dd421a954d199040c3",
+    "semantic_hash": "ada9e3fda25590dd421a954d199040c3"
+  },
+  "Assets/RPG_FPS_game_assets_industrial/Particles/Dust/Dust_v1/Source/Dust_v1.png": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7392147,
+    "ast_hash": "6020aec0835bee3da326c42691dd953d",
+    "semantic_hash": "6020aec0835bee3da326c42691dd953d"
+  },
+  "Assets/RPG_FPS_game_assets_industrial/Particles/Smoke/Smoke_v1/Source/Smoke_v1.png": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7392154,
+    "ast_hash": "40d92b89165df7641f9f23f339db20f0",
+    "semantic_hash": "40d92b89165df7641f9f23f339db20f0"
+  },
+  "Assets/RPG_FPS_game_assets_industrial/Textures/Transparent/Lattice/Lattice_v1/Lattice_v1.png": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.739216,
+    "ast_hash": "c6f6196b7829c357dba62b0a72308679",
+    "semantic_hash": "c6f6196b7829c357dba62b0a72308679"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_10011_Diffuse.jpg": {
+    "mtime": 1521214420.0,
+    "seen": 1795710030.739217,
+    "ast_hash": "5a1f5b200ea941d2f407095e51c179f0",
+    "semantic_hash": "5a1f5b200ea941d2f407095e51c179f0"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_10011_Glossiness.jpg": {
+    "mtime": 1521214420.0,
+    "seen": 1795710030.7392192,
+    "ast_hash": "aefe1858e8be6ca1b274312b6c65af4f",
+    "semantic_hash": "aefe1858e8be6ca1b274312b6c65af4f"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_10011_Normal.jpg": {
+    "mtime": 1791699230.0,
+    "seen": 1795710030.73922,
+    "ast_hash": "4c2674f8ba29efcebcc8649f535d80f0",
+    "semantic_hash": "4c2674f8ba29efcebcc8649f535d80f0"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_10012_Diffuse.jpg": {
+    "mtime": 1791699230.0,
+    "seen": 1795710030.7392206,
+    "ast_hash": "26bb33b8387bc2a7b85f8b17e467904f",
+    "semantic_hash": "26bb33b8387bc2a7b85f8b17e467904f"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_10012_Glossiness.jpg": {
+    "mtime": 1791699230.0,
+    "seen": 1795710030.7392216,
+    "ast_hash": "6cc2f084566f089356d51ba07fe15f9f",
+    "semantic_hash": "6cc2f084566f089356d51ba07fe15f9f"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_10012_Normal.jpg": {
+    "mtime": 1791699230.0,
+    "seen": 1795710030.7392225,
+    "ast_hash": "38b2da0889de83db13e3f163912349a3",
+    "semantic_hash": "38b2da0889de83db13e3f163912349a3"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_10012_Specular.jpg": {
+    "mtime": 1521214420.0,
+    "seen": 1795710030.7392232,
+    "ast_hash": "5eb9f097e158f547eee0b6437f8bd4f3",
+    "semantic_hash": "5eb9f097e158f547eee0b6437f8bd4f3"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_1001_Diffuse.jpg": {
+    "mtime": 1521214420.0,
+    "seen": 1795710030.739224,
+    "ast_hash": "47c5b29057a78643b80041065235b93a",
+    "semantic_hash": "47c5b29057a78643b80041065235b93a"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_1001_Diffuse.png": {
+    "mtime": 1791699230.0,
+    "seen": 1795710030.739225,
+    "ast_hash": "4bdd8a99f2425418daba925f14f07ecb",
+    "semantic_hash": "4bdd8a99f2425418daba925f14f07ecb"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_1001_Glossiness.jpg": {
+    "mtime": 1521214420.0,
+    "seen": 1795710030.7392256,
+    "ast_hash": "08ff86a7b69fb67596f2c23cc73024e9",
+    "semantic_hash": "08ff86a7b69fb67596f2c23cc73024e9"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_1001_Normal.jpg": {
+    "mtime": 1791699230.0,
+    "seen": 1795710030.7392263,
+    "ast_hash": "2079d385567218af424c790fe517a8ac",
+    "semantic_hash": "2079d385567218af424c790fe517a8ac"
+  },
+  "Assets/SPRITE/0ld_wood_house/textures/b1_1001_Specular.jpg": {
+    "mtime": 1521214420.0,
+    "seen": 1795710030.739227,
+    "ast_hash": "12dc98276315f02b985fc141e7c6f220",
+    "semantic_hash": "12dc98276315f02b985fc141e7c6f220"
+  },
+  "Assets/SPRITE/flat-screen-television/source/TV/TV_AO.png": {
+    "mtime": 1588231902.0,
+    "seen": 1795710030.739228,
+    "ast_hash": "05fd6d8f58ab202035b739c1f2264150",
+    "semantic_hash": "05fd6d8f58ab202035b739c1f2264150"
+  },
+  "Assets/SPRITE/flat-screen-television/source/TV/TV_BaseColor.png": {
+    "mtime": 1588231894.0,
+    "seen": 1795710030.7392287,
+    "ast_hash": "47d1adf1b23cd7b943de613b2f18ad94",
+    "semantic_hash": "47d1adf1b23cd7b943de613b2f18ad94"
+  },
+  "Assets/SPRITE/flat-screen-television/source/TV/TV_Metallic.png": {
+    "mtime": 1588231896.0,
+    "seen": 1795710030.7392297,
+    "ast_hash": "3cb4796c6ca2f9b5cacc1ee654454245",
+    "semantic_hash": "3cb4796c6ca2f9b5cacc1ee654454245"
+  },
+  "Assets/SPRITE/flat-screen-television/source/TV/TV_NormalOGL8.png": {
+    "mtime": 1588231902.0,
+    "seen": 1795710030.7392304,
+    "ast_hash": "983ebeb72ad8de55e6b6cc1867d2f07f",
+    "semantic_hash": "983ebeb72ad8de55e6b6cc1867d2f07f"
+  },
+  "Assets/SPRITE/flat-screen-television/source/TV/TV_Roughness.png": {
+    "mtime": 1588231896.0,
+    "seen": 1795710030.7392316,
+    "ast_hash": "5e293fb8dd38e658808a3c37b32c93f5",
+    "semantic_hash": "5e293fb8dd38e658808a3c37b32c93f5"
+  },
+  "Assets/SPRITE/flat-screen-television/textures/TV_AO.png": {
+    "mtime": 1630202334.0,
+    "seen": 1795710030.7392323,
+    "ast_hash": "707207afa0590225ee51c8f76c9b7249",
+    "semantic_hash": "707207afa0590225ee51c8f76c9b7249"
+  },
+  "Assets/SPRITE/flat-screen-television/textures/TV_BaseColor.png": {
+    "mtime": 1630202334.0,
+    "seen": 1795710030.739233,
+    "ast_hash": "ee5716ae82d2c18c818cbc36c5b380a7",
+    "semantic_hash": "ee5716ae82d2c18c818cbc36c5b380a7"
+  },
+  "Assets/SPRITE/flat-screen-television/textures/TV_Metallic.png": {
+    "mtime": 1630202336.0,
+    "seen": 1795710030.7392337,
+    "ast_hash": "df55cc9aaa465b206afb8124bace2309",
+    "semantic_hash": "df55cc9aaa465b206afb8124bace2309"
+  },
+  "Assets/SPRITE/flat-screen-television/textures/TV_NormalOGL8.png": {
+    "mtime": 1630202334.0,
+    "seen": 1795710030.7392344,
+    "ast_hash": "9d7f59de07981e3be346d771b01a490a",
+    "semantic_hash": "9d7f59de07981e3be346d771b01a490a"
+  },
+  "Assets/SPRITE/flat-screen-television/textures/TV_Roughness.png": {
+    "mtime": 1630202336.0,
+    "seen": 1795710030.7392354,
+    "ast_hash": "722c0ba834e33c3119318f7ad0ee0384",
+    "semantic_hash": "722c0ba834e33c3119318f7ad0ee0384"
+  },
+  "Assets/SPRITE/flat-screen-television/textures/internal_ground_ao_texture.jpeg": {
+    "mtime": 1630202334.0,
+    "seen": 1795710030.739236,
+    "ast_hash": "ebab22701512e02de6bff1e0b6b8bfc4",
+    "semantic_hash": "ebab22701512e02de6bff1e0b6b8bfc4"
+  },
+  "Assets/SPRITE/grass-patches-circle/textures/SF_Grass_Dif.png": {
+    "mtime": 1791699231.0,
+    "seen": 1795710030.739237,
+    "ast_hash": "2e46557f70cf4d742e35868540ca412c",
+    "semantic_hash": "2e46557f70cf4d742e35868540ca412c"
+  },
+  "Assets/SPRITE/grass-patches-circle/textures/SF_Grass_N.png": {
+    "mtime": 1791699231.0,
+    "seen": 1795710030.7392378,
+    "ast_hash": "f8807a69222d8aaf821a95bb1df78994",
+    "semantic_hash": "f8807a69222d8aaf821a95bb1df78994"
+  },
+  "Assets/SPRITE/tv-remote/textures/Ambient_Occlusion_Map_from_Mesh_Material__.png": {
+    "mtime": 1529829304.0,
+    "seen": 1795710030.739239,
+    "ast_hash": "3857049273e96a4e699406c216d9050e",
+    "semantic_hash": "3857049273e96a4e699406c216d9050e"
+  },
+  "Assets/SPRITE/tv-remote/textures/Tv_remote_Material__7_BaseColor.png": {
+    "mtime": 1529829304.0,
+    "seen": 1795710030.7392397,
+    "ast_hash": "c3b7d04d041a9a028a6d9e380b0f54f3",
+    "semantic_hash": "c3b7d04d041a9a028a6d9e380b0f54f3"
+  },
+  "Assets/SPRITE/tv-remote/textures/Tv_remote_Material__7_Metallic.png": {
+    "mtime": 1529829304.0,
+    "seen": 1795710030.7392404,
+    "ast_hash": "6e231a883e21cb97d5597af6df75d58f",
+    "semantic_hash": "6e231a883e21cb97d5597af6df75d58f"
+  },
+  "Assets/SPRITE/tv-remote/textures/Tv_remote_Material__7_Normal.png": {
+    "mtime": 1529829304.0,
+    "seen": 1795710030.7392411,
+    "ast_hash": "18ea5a072893e5ecd6e0576393698e4d",
+    "semantic_hash": "18ea5a072893e5ecd6e0576393698e4d"
+  },
+  "Assets/SPRITE/tv-remote/textures/Tv_remote_Material__7_Roughness.png": {
+    "mtime": 1529829304.0,
+    "seen": 1795710030.739242,
+    "ast_hash": "77edf92bcf7146f7fd2fee639ab74a3c",
+    "semantic_hash": "77edf92bcf7146f7fd2fee639ab74a3c"
+  },
+  "Assets/Scenes/images (1).jpg": {
+    "mtime": 1791821189.2712264,
+    "seen": 1795710030.7392428,
+    "ast_hash": "587a4543b2449bfe50a28637134a019b",
+    "semantic_hash": "587a4543b2449bfe50a28637134a019b"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/UI/Images/UI_Circle_Bevel_Base.png": {
+    "mtime": 1788526160.0,
+    "seen": 1795710030.7392435,
+    "ast_hash": "b2d6e159a8911d04ebaafb7c1f9cd908",
+    "semantic_hash": "b2d6e159a8911d04ebaafb7c1f9cd908"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/UI/Images/UI_Circle_Faded.png": {
+    "mtime": 1788526146.0,
+    "seen": 1795710030.7392442,
+    "ast_hash": "d397f6cdc6c9fc4bbeab3e299e79afe9",
+    "semantic_hash": "d397f6cdc6c9fc4bbeab3e299e79afe9"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/UI/Images/UI_Icon_Jump.png": {
+    "mtime": 1788526137.0,
+    "seen": 1795710030.739245,
+    "ast_hash": "55a83cde67432492eab4a6c4aaea3871",
+    "semantic_hash": "55a83cde67432492eab4a6c4aaea3871"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/UI/Images/UI_Icon_Look.png": {
+    "mtime": 1788526155.0,
+    "seen": 1795710030.739246,
+    "ast_hash": "0bf53482aa3bc2c377d1bac7a11843fe",
+    "semantic_hash": "0bf53482aa3bc2c377d1bac7a11843fe"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/UI/Images/UI_Icon_Move.png": {
+    "mtime": 1788526182.0,
+    "seen": 1795710030.7392466,
+    "ast_hash": "e6cf1b38e1a55421bd851c0cd6449020",
+    "semantic_hash": "e6cf1b38e1a55421bd851c0cd6449020"
+  },
+  "Assets/Starter Assets/Runtime/Mobile/UI/Images/UI_Icon_Sprint.png": {
+    "mtime": 1788526155.0,
+    "seen": 1795710030.7392476,
+    "ast_hash": "e43399ec180ce9a9b39ac8cda0259a14",
+    "semantic_hash": "e43399ec180ce9a9b39ac8cda0259a14"
+  },
+  "Assets/Starter Assets/Runtime/SpaceRobotKyle/Textures/KyleRobot_BaseMap.png": {
+    "mtime": 1788526161.0,
+    "seen": 1795710030.7392495,
+    "ast_hash": "5934826ccf3ae0bb3325ee0afdfce75f",
+    "semantic_hash": "5934826ccf3ae0bb3325ee0afdfce75f"
+  },
+  "Assets/Starter Assets/Runtime/SpaceRobotKyle/Textures/KyleRobot_Metallic.png": {
+    "mtime": 1788526131.0,
+    "seen": 1795710030.7392502,
+    "ast_hash": "ec5cbca939b05d7e75f94585213fe05b",
+    "semantic_hash": "ec5cbca939b05d7e75f94585213fe05b"
+  },
+  "Assets/Starter Assets/Runtime/SpaceRobotKyle/Textures/KyleRobot_Normal.png": {
+    "mtime": 1788526123.0,
+    "seen": 1795710030.7392511,
+    "ast_hash": "193f7dd8670bdcda8d096ab9d6defde4",
+    "semantic_hash": "193f7dd8670bdcda8d096ab9d6defde4"
+  },
+  "Assets/Starter Assets/Sample/Environment/Art/Textures/Grid_01_BaseMap.png": {
+    "mtime": 1788526168.0,
+    "seen": 1795710030.7392519,
+    "ast_hash": "53c3c15c881a73204413b061e90386ca",
+    "semantic_hash": "53c3c15c881a73204413b061e90386ca"
+  },
+  "Assets/Starter Assets/Sample/Environment/Art/Textures/Grid_01_Emissive.png": {
+    "mtime": 1788526169.0,
+    "seen": 1795710030.7392528,
+    "ast_hash": "38b348504eda1dfc704679329d224e3f",
+    "semantic_hash": "38b348504eda1dfc704679329d224e3f"
+  },
+  "Assets/Starter Assets/Sample/Environment/Art/Textures/Grid_01_Normal.png": {
+    "mtime": 1788526164.0,
+    "seen": 1795710030.7392535,
+    "ast_hash": "a2975273889a8c01d6169b1d3ecab21a",
+    "semantic_hash": "a2975273889a8c01d6169b1d3ecab21a"
+  },
+  "Assets/Starter Assets/Sample/Environment/Art/Textures/Grid_02_BaseMap.png": {
+    "mtime": 1788526170.0,
+    "seen": 1795710030.7392545,
+    "ast_hash": "18f9f03c19e387cc08a8d9073326bfda",
+    "semantic_hash": "18f9f03c19e387cc08a8d9073326bfda"
+  },
+  "Assets/Starter Assets/TutorialInfo/Icons/ReadMeImg.PNG": {
+    "mtime": 1788526125.0,
+    "seen": 1795710030.7392552,
+    "ast_hash": "be60267ce30f171590c3a55b5723be43",
+    "semantic_hash": "be60267ce30f171590c3a55b5723be43"
+  },
+  "Assets/TextMesh Pro/Sprites/EmojiOne.png": {
+    "mtime": 1690040293.0,
+    "seen": 1795710030.7392561,
+    "ast_hash": "abd61fb690e3df99b4cbd4f114afbd06",
+    "semantic_hash": "abd61fb690e3df99b4cbd4f114afbd06"
+  },
+  "Assets/AUDIO SOURCE/bullet/vadim_makes_sound-impact-metal-bullet-hit-clang-601139.mp3": {
+    "mtime": 1791818818.3873267,
+    "seen": 1795710030.739257,
+    "ast_hash": "187cfc867b460619b3d1190b51e26e98",
+    "semantic_hash": "187cfc867b460619b3d1190b51e26e98"
+  },
+  "Assets/AUDIO SOURCE/tf/01. Apricot Smile.mp3": {
+    "mtime": 1791646961.6340637,
+    "seen": 1795710030.7392578,
+    "ast_hash": "92324034e4e6d435383d3dc0636cbd3c",
+    "semantic_hash": "92324034e4e6d435383d3dc0636cbd3c"
+  },
+  "Assets/AUDIO SOURCE/tf/02. Aquamarine Temperature.mp3": {
+    "mtime": 1791647013.8988779,
+    "seen": 1795710030.7392588,
+    "ast_hash": "de76acff5d811dd8a3c6d3d645bf5c72",
+    "semantic_hash": "de76acff5d811dd8a3c6d3d645bf5c72"
+  },
+  "Assets/AUDIO SOURCE/tf/03. Brilliant Red.mp3": {
+    "mtime": 1791647024.7491002,
+    "seen": 1795710030.7392597,
+    "ast_hash": "318b4ff6230303dea2925f40f9a400aa",
+    "semantic_hash": "318b4ff6230303dea2925f40f9a400aa"
+  },
+  "Assets/AUDIO SOURCE/tf/04. Cinnamon Flavor.mp3": {
+    "mtime": 1791647049.9031427,
+    "seen": 1795710030.7392604,
+    "ast_hash": "95f88aeee96f676ff86536534c7f41ab",
+    "semantic_hash": "95f88aeee96f676ff86536534c7f41ab"
+  },
+  "Assets/AUDIO SOURCE/tf/05. Deep Scarlet.mp3": {
+    "mtime": 1791647055.8072796,
+    "seen": 1795710030.7392612,
+    "ast_hash": "6030a7d1faccdf3d4ece17cee6d834de",
+    "semantic_hash": "6030a7d1faccdf3d4ece17cee6d834de"
+  },
+  "Assets/AUDIO SOURCE/tf/06. Indigo Illumination.mp3": {
+    "mtime": 1791647063.1979039,
+    "seen": 1795710030.7392619,
+    "ast_hash": "aee0af2ec9db836dbd62c67170a330c5",
+    "semantic_hash": "aee0af2ec9db836dbd62c67170a330c5"
+  },
+  "Assets/AUDIO SOURCE/tf/07. Ivory Fiber.mp3": {
+    "mtime": 1791647077.2632275,
+    "seen": 1795710030.739263,
+    "ast_hash": "c2199c5fc4080418de6a2f2d1ada6db6",
+    "semantic_hash": "c2199c5fc4080418de6a2f2d1ada6db6"
+  },
+  "Assets/AUDIO SOURCE/tf/08. Jelly Honey.mp3": {
+    "mtime": 1791647087.0765965,
+    "seen": 1795710030.7392638,
+    "ast_hash": "241c0322d8aa40dbbe7316995c003af8",
+    "semantic_hash": "241c0322d8aa40dbbe7316995c003af8"
+  },
+  "Assets/AUDIO SOURCE/tf/09. Lime Swing.mp3": {
+    "mtime": 1791647094.0221894,
+    "seen": 1795710030.7392645,
+    "ast_hash": "e03742eef0ffe2c8eaf802ea2f8527a1",
+    "semantic_hash": "e03742eef0ffe2c8eaf802ea2f8527a1"
+  },
+  "Assets/AUDIO SOURCE/tf/10. Magenta Touch.mp3": {
+    "mtime": 1791647108.7478826,
+    "seen": 1795710030.7392652,
+    "ast_hash": "c4eb1d8cd178500d8744f86eba70bef9",
+    "semantic_hash": "c4eb1d8cd178500d8744f86eba70bef9"
+  },
+  "Assets/AUDIO SOURCE/tf/11. Misty Rose.mp3": {
+    "mtime": 1791647117.684371,
+    "seen": 1795710030.7392662,
+    "ast_hash": "59ed57c4198c836a7b22b570a1e3885d",
+    "semantic_hash": "59ed57c4198c836a7b22b570a1e3885d"
+  },
+  "Assets/AUDIO SOURCE/tf/12. Orche Breeze.mp3": {
+    "mtime": 1791647127.9866412,
+    "seen": 1795710030.7392669,
+    "ast_hash": "9ca3d9ba6a86278fb1d57f4bfeca3b2d",
+    "semantic_hash": "9ca3d9ba6a86278fb1d57f4bfeca3b2d"
+  },
+  "Assets/AUDIO SOURCE/tf/13. Rainy Gainsboro.mp3": {
+    "mtime": 1791647139.6973789,
+    "seen": 1795710030.7392676,
+    "ast_hash": "5cd35010e9435cc08dee6573a5695b0e",
+    "semantic_hash": "5cd35010e9435cc08dee6573a5695b0e"
+  },
+  "Assets/AUDIO SOURCE/tf/14. Scale Quartz.mp3": {
+    "mtime": 1791647146.0948975,
+    "seen": 1795710030.7392683,
+    "ast_hash": "9731157c7b4c10cab91bc4934b4ad4b3",
+    "semantic_hash": "9731157c7b4c10cab91bc4934b4ad4b3"
+  },
+  "Assets/AUDIO SOURCE/tf/16. Silver Glass.mp3": {
+    "mtime": 1791647153.1572978,
+    "seen": 1795710030.739269,
+    "ast_hash": "5db7808538bccf11d18d7660485b05bc",
+    "semantic_hash": "5db7808538bccf11d18d7660485b05bc"
+  },
+  "Assets/AUDIO SOURCE/tf/17. Smooth Turquoise.mp3": {
+    "mtime": 1791647159.8408768,
+    "seen": 1795710030.73927,
+    "ast_hash": "b06d758f9ce1c878aaa49eee0f0f21b9",
+    "semantic_hash": "b06d758f9ce1c878aaa49eee0f0f21b9"
+  },
+  "Assets/AUDIO SOURCE/trash/Grass-1.mp3": {
+    "mtime": 1791786590.5804646,
+    "seen": 1795710030.739271,
+    "ast_hash": "3408dc18b565124e6eaef7ba36c51dd4",
+    "semantic_hash": "3408dc18b565124e6eaef7ba36c51dd4"
+  },
+  "Assets/AUDIO SOURCE/trash/Grass-2.mp3": {
+    "mtime": 1791786894.366426,
+    "seen": 1795710030.7392716,
+    "ast_hash": "cbdfc89cbf9290f1c4466568546e320b",
+    "semantic_hash": "cbdfc89cbf9290f1c4466568546e320b"
+  },
+  "Assets/AUDIO SOURCE/trash/Wood.mp3": {
+    "mtime": 1791786568.8451948,
+    "seen": 1795710030.7392724,
+    "ast_hash": "58da938cffedc462382a0dd237047367",
+    "semantic_hash": "58da938cffedc462382a0dd237047367"
+  },
+  "Assets/AUDIO SOURCE/trash/dragon-studio-waterdrop-406639.mp3": {
+    "mtime": 1791786821.6943467,
+    "seen": 1795710030.7392733,
+    "ast_hash": "63550b87ae05ed521313c9a1edaddbe0",
+    "semantic_hash": "63550b87ae05ed521313c9a1edaddbe0"
+  },
+  "Assets/AUDIO SOURCE/trash/weapons_bullet_casing_01.ogg": {
+    "mtime": 1791620888.2315753,
+    "seen": 1795710030.739274,
+    "ast_hash": "87707994e6297ff3eb5afd03458d3570",
+    "semantic_hash": "87707994e6297ff3eb5afd03458d3570"
+  },
+  "Assets/AUDIO SOURCE/u/krnbeatz-8bit_save_game-586739.mp3": {
+    "mtime": 1791823732.1193867,
+    "seen": 1795710030.739275,
+    "ast_hash": "94e1e7bdc28e442ddb9c5819932fd09e",
+    "semantic_hash": "94e1e7bdc28e442ddb9c5819932fd09e"
+  },
+  "Assets/AUDIO SOURCE/u/litupsubway-ui-open-sfx-513358.mp3": {
+    "mtime": 1791823665.595023,
+    "seen": 1795710030.7392757,
+    "ast_hash": "d09170993524346ade4f44ea89d5dbb7",
+    "semantic_hash": "d09170993524346ade4f44ea89d5dbb7"
+  },
+  "Assets/AUDIO SOURCE/u/soundshelfstudio-ui-pop-up-open-516939.mp3": {
+    "mtime": 1791823650.8902137,
+    "seen": 1795710030.7392762,
+    "ast_hash": "1e7d59bee25a727460f5d46c971c740f",
+    "semantic_hash": "1e7d59bee25a727460f5d46c971c740f"
+  },
+  "Assets/Am_thanh_banh_rang_kim_loai_khong_lo_quay-www_tiengdong_com.mp3": {
+    "mtime": 1791818780.0793765,
+    "seen": 1795710030.7392774,
+    "ast_hash": "b8ef85771dbc53b9587ed9e3e6b67cd1",
+    "semantic_hash": "b8ef85771dbc53b9587ed9e3e6b67cd1"
+  },
+  "Assets/Easy Weapons/Sounds/deep_beam.mp3": {
+    "mtime": 1789802241.9919581,
+    "seen": 1795710030.739278,
+    "ast_hash": "226a65aaf1b585f2c0e1f443b7f69d47",
+    "semantic_hash": "226a65aaf1b585f2c0e1f443b7f69d47"
+  },
+  "Assets/Easy Weapons/Sounds/explosion_1.wav": {
+    "mtime": 1789802241.994973,
+    "seen": 1795710030.7392788,
+    "ast_hash": "e7b25f475565fe572e1e6ac540b2a812",
+    "semantic_hash": "e7b25f475565fe572e1e6ac540b2a812"
+  },
+  "Assets/Easy Weapons/Sounds/explosion_2.wav": {
+    "mtime": 1789802241.99848,
+    "seen": 1795710030.7392795,
+    "ast_hash": "4181429eac038b832480227d10921b51",
+    "semantic_hash": "4181429eac038b832480227d10921b51"
+  },
+  "Assets/Easy Weapons/Sounds/explosion_3.wav": {
+    "mtime": 1789802242.0039525,
+    "seen": 1795710030.7392805,
+    "ast_hash": "be1a08603b0596a1838d940ffdfaa8ae",
+    "semantic_hash": "be1a08603b0596a1838d940ffdfaa8ae"
+  },
+  "Assets/Easy Weapons/Sounds/explosion_4.wav": {
+    "mtime": 1789802242.007092,
+    "seen": 1795710030.7392812,
+    "ast_hash": "5d001443491580e284c430777aed6276",
+    "semantic_hash": "5d001443491580e284c430777aed6276"
+  },
+  "Assets/Easy Weapons/Sounds/laser_fire_1.wav": {
+    "mtime": 1789802242.0096037,
+    "seen": 1795710030.7392821,
+    "ast_hash": "324fbf837764d7cba71e4f34f3c27e3c",
+    "semantic_hash": "324fbf837764d7cba71e4f34f3c27e3c"
+  },
+  "Assets/Easy Weapons/Sounds/machine_gun_shot.wav": {
+    "mtime": 1789802242.0096037,
+    "seen": 1795710030.7392828,
+    "ast_hash": "18402b5535b387db429672f76484a255",
+    "semantic_hash": "18402b5535b387db429672f76484a255"
+  },
+  "Assets/Easy Weapons/Sounds/machine_gun_shot_2.wav": {
+    "mtime": 1789802242.010614,
+    "seen": 1795710030.7392838,
+    "ast_hash": "7310b4e9927f969f1d3c2fe351e82c9f",
+    "semantic_hash": "7310b4e9927f969f1d3c2fe351e82c9f"
+  },
+  "Assets/Easy Weapons/Sounds/pistol_fire_1.wav": {
+    "mtime": 1789802242.0175838,
+    "seen": 1795710030.7392845,
+    "ast_hash": "4b956a20d53e37c7fcbf7aedbf805d5a",
+    "semantic_hash": "4b956a20d53e37c7fcbf7aedbf805d5a"
+  },
+  "Assets/Easy Weapons/Sounds/pistol_fire_2.wav": {
+    "mtime": 1789802242.0200992,
+    "seen": 1795710030.7392852,
+    "ast_hash": "bf56597240f55edb50c08383221d0c52",
+    "semantic_hash": "bf56597240f55edb50c08383221d0c52"
+  },
+  "Assets/Easy Weapons/Sounds/pistol_fire_3.wav": {
+    "mtime": 1789802242.0240974,
+    "seen": 1795710030.739286,
+    "ast_hash": "60a182b9195c9636e04d7219061ac7b4",
+    "semantic_hash": "60a182b9195c9636e04d7219061ac7b4"
+  },
+  "Assets/Easy Weapons/Sounds/reload_1.wav": {
+    "mtime": 1789802242.0262687,
+    "seen": 1795710030.7392871,
+    "ast_hash": "5b46ab5cf17adf871e56080a81978ca5",
+    "semantic_hash": "5b46ab5cf17adf871e56080a81978ca5"
+  },
+  "Assets/Easy Weapons/Sounds/rifle_fire_1.wav": {
+    "mtime": 1789802242.0282698,
+    "seen": 1795710030.7392879,
+    "ast_hash": "dba0e8e4a4db67f9f9890492ae923148",
+    "semantic_hash": "dba0e8e4a4db67f9f9890492ae923148"
+  },
+  "Assets/Easy Weapons/Sounds/rocket_launch_1.wav": {
+    "mtime": 1789802242.0313044,
+    "seen": 1795710030.7392886,
+    "ast_hash": "05a46ac7be2ba17eba8ecac0158d8c16",
+    "semantic_hash": "05a46ac7be2ba17eba8ecac0158d8c16"
+  },
+  "Assets/Easy Weapons/Sounds/rocket_launch_2.wav": {
+    "mtime": 1789802242.0343027,
+    "seen": 1795710030.7392895,
+    "ast_hash": "9183a51104ebaaa7f83a65dc64c75a42",
+    "semantic_hash": "9183a51104ebaaa7f83a65dc64c75a42"
+  },
+  "Assets/Easy Weapons/Sounds/shotgun_fire_1.wav": {
+    "mtime": 1789802242.037303,
+    "seen": 1795710030.7392905,
+    "ast_hash": "ceae1186c414411d24e4f55052922e11",
+    "semantic_hash": "ceae1186c414411d24e4f55052922e11"
+  },
+  "Assets/Plugins/FMOD/Resources/Am_thanh_banh_rang_kim_loai_khong_lo_quay-www_tiengdong_com.mp3": {
+    "mtime": 1791818426.3252463,
+    "seen": 1795710030.739291,
+    "ast_hash": "b8ef85771dbc53b9587ed9e3e6b67cd1",
+    "semantic_hash": "b8ef85771dbc53b9587ed9e3e6b67cd1"
+  },
+  "Assets/Plugins/FMOD/Resources/tieng_may_tuot_lua_thoi_thoc-www_tiengdong_com.mp3": {
+    "mtime": 1791818426.332791,
+    "seen": 1795710030.739292,
+    "ast_hash": "a3e058384acc8e2edf7ffcd28d328b1f",
+    "semantic_hash": "a3e058384acc8e2edf7ffcd28d328b1f"
+  },
+  "Assets/Plugins/FMOD/Resources/tieng_quat_gio_keu-www_tiengdong_com.mp3": {
+    "mtime": 1791818426.3532147,
+    "seen": 1795710030.7392926,
+    "ast_hash": "4012c3aeaef9799cf6cdc5e7eab19f59",
+    "semantic_hash": "4012c3aeaef9799cf6cdc5e7eab19f59"
+  },
+  "Assets/Plugins/FMOD/Resources/tong_hop_tieng_bao_go_bang_tay_thu_cong-www_tiengdong_com.mp3": {
+    "mtime": 1791818426.3583481,
+    "seen": 1795710030.7392933,
+    "ast_hash": "4480e67793b74c6fb4d8dcb5e4a59f3d",
+    "semantic_hash": "4480e67793b74c6fb4d8dcb5e4a59f3d"
+  },
+  "Assets/Scenes/dragon-studio-mouse-click-sfx-444806.mp3": {
+    "mtime": 1791821189.243604,
+    "seen": 1795710030.7392943,
+    "ast_hash": "caca1c7038d91f43ae4cef6061df4c91",
+    "semantic_hash": "caca1c7038d91f43ae4cef6061df4c91"
+  },
+  "Assets/Scenes/freesoundeffects-button-click-289742.mp3": {
+    "mtime": 1791821189.2577264,
+    "seen": 1795710030.739295,
+    "ast_hash": "e0cec2d05ad08b1a5405a569568a47f6",
+    "semantic_hash": "e0cec2d05ad08b1a5405a569568a47f6"
+  },
+  "Assets/Scenes/nhac_nen_kich_tinh_bi_an_va_Dang_so-www_tiengdong_com.mp3": {
+    "mtime": 1791821189.3076882,
+    "seen": 1795710030.739296,
+    "ast_hash": "1710d1f4a116f7de7622886b37d16049",
+    "semantic_hash": "1710d1f4a116f7de7622886b37d16049"
+  },
+  "Assets/Standard Assets/Characters/FirstPersonCharacter/Audio/Jump.wav": {
+    "mtime": 1789802242.1570325,
+    "seen": 1795710030.7392967,
+    "ast_hash": "1a1652d920d0a9892d8435e720d3c79e",
+    "semantic_hash": "1a1652d920d0a9892d8435e720d3c79e"
+  },
+  "Assets/Standard Assets/Characters/FirstPersonCharacter/Audio/Land.wav": {
+    "mtime": 1789802242.1576383,
+    "seen": 1795710030.7392976,
+    "ast_hash": "35afaeb14a0d2c7962a15e26dea4ef64",
+    "semantic_hash": "35afaeb14a0d2c7962a15e26dea4ef64"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_01.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7392983,
+    "ast_hash": "880d49f992f24f08f7122fecae2203ca",
+    "semantic_hash": "880d49f992f24f08f7122fecae2203ca"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_02.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7392993,
+    "ast_hash": "0f7d33f07d98cea734c221b56d11967a",
+    "semantic_hash": "0f7d33f07d98cea734c221b56d11967a"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_03.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7393,
+    "ast_hash": "7c6f8425f567cfadd0003e9bf53c1117",
+    "semantic_hash": "7c6f8425f567cfadd0003e9bf53c1117"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_04.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.739303,
+    "ast_hash": "1a18e446a0d7ecb0d70e9a355df01c8c",
+    "semantic_hash": "1a18e446a0d7ecb0d70e9a355df01c8c"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_05.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7393038,
+    "ast_hash": "f72949b28c5c50f7e1dbf28e5ca93616",
+    "semantic_hash": "f72949b28c5c50f7e1dbf28e5ca93616"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_06.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7393048,
+    "ast_hash": "93b61504d4f9304cd8eae25ee1c5f91c",
+    "semantic_hash": "93b61504d4f9304cd8eae25ee1c5f91c"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_07.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7393055,
+    "ast_hash": "bce1d5fe1669eaeb486f72baddc9278c",
+    "semantic_hash": "bce1d5fe1669eaeb486f72baddc9278c"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_08.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7393064,
+    "ast_hash": "94332693420da8a210d714f5b4511bd6",
+    "semantic_hash": "94332693420da8a210d714f5b4511bd6"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_09.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7393072,
+    "ast_hash": "9922e26d5ec36b28d9e6c59b0a10f714",
+    "semantic_hash": "9922e26d5ec36b28d9e6c59b0a10f714"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_10.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.739308,
+    "ast_hash": "0bf6787dcda5b8ffb79d5fe137c5350b",
+    "semantic_hash": "0bf6787dcda5b8ffb79d5fe137c5350b"
+  },
+  "Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Land.wav": {
+    "mtime": 1789464593.0,
+    "seen": 1795710030.7393088,
+    "ast_hash": "fc0c388e49cd01a50a75e3b2a3a8f570",
+    "semantic_hash": "fc0c388e49cd01a50a75e3b2a3a8f570"
+  }
+}
