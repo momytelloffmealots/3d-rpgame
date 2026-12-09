@@ -55,60 +55,23 @@ public class PlayerFallDamage : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (playerHealth != null && playerHealth.IsDead) return;
+        if (playerHealth == null || playerHealth.IsDead) return;
 
-        bool isGrounded = CheckIsGrounded();
-
-        if (!isGrounded)
+        float height = transform.position.y;
+        if (!CheckIsGrounded())
         {
-            // Bắt đầu hoặc đang trong giai đoạn rơi
-            if (!wasInAir)
-            {
-                wasInAir = true;
-                highestY = transform.position.y;
-            }
-            else
-            {
-                // Cập nhật điểm cao nhất đạt được (ví dụ khi nhảy lên cao rồi mới rơi xuống)
-                if (transform.position.y > highestY)
-                {
-                    highestY = transform.position.y;
-                }
-            }
+            highestY = wasInAir ? Mathf.Max(highestY, height) : height;
+            wasInAir = true;
+            return;
         }
-        else
-        {
-            // Vừa tiếp đất từ trên không
-            if (wasInAir)
-            {
-                wasInAir = false;
-                float fallDistance = highestY - transform.position.y;
 
-                if (fallDistance > minDamageFallDistance)
-                {
-                    float excessDistance = fallDistance - minDamageFallDistance;
-                    float damage = excessDistance * damagePerMeter;
-
-                    // Nếu rơi từ độ cao tử thần
-                    if (fallDistance >= fatalFallDistance && playerHealth != null)
-                    {
-                        damage = playerHealth.maxHealth;
-                    }
-
-                    if (playerHealth != null)
-                    {
-                        playerHealth.TakeDamage(damage, DamageSource.Fall);
-                        Debug.Log($"[FallDamage] Tiếp đất từ độ cao {fallDistance:F1}m! Nhận {damage:F1} sát thương rơi.");
-                    }
-                }
-
-                highestY = transform.position.y;
-            }
-            else
-            {
-                highestY = transform.position.y;
-            }
-        }
+        if (!wasInAir) return;
+        wasInAir = false;
+        float distance = highestY - height;
+        if (distance >= fatalFallDistance)
+            playerHealth.TakeDamage(playerHealth.maxHealth, DamageSource.Fall);
+        else if (distance > minDamageFallDistance)
+            playerHealth.TakeDamage((distance - minDamageFallDistance) * damagePerMeter, DamageSource.Fall);
     }
 
     private bool CheckIsGrounded()

@@ -1,263 +1,225 @@
-using UnityEngine;
-using FMODUnity;
 using FMOD.Studio;
+using FMODUnity;
+using UnityEngine;
 
-/// <summary>
-/// Quản lý âm thanh trung tâm của game (FMOD Bus Manager).
-/// Trách nhiệm:
-/// 1. Điều khiển âm lượng & trạng thái Mute cho 2 kênh chính trong FMOD: "bus:/BGM" và "bus:/SFX".
-/// 2. Lưu và khôi phục cài đặt âm thanh của người chơi qua PlayerPrefs.
-/// 3. Cung cấp hàm phát âm thanh 2D / 3D / Attached an toàn và tự tắt AudioListener bị trùng trong Scene.
-/// </summary>
+[DefaultExecutionOrder(-100)]
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
-    [Header("=== CÀI ĐẶT ÂM LƯỢNG MẶC ĐỊNH ===")]
     [Range(0.0001f, 1f)] public float defaultBgmVolume = 0.25f;
-    [Range(0.0001f, 1f)] public float defaultSfxVolume = 1.0f;
-
-    [Header("=== TỐI ƯU SCENE ===")]
-    [Tooltip("Tự động giữ lại đúng 1 AudioListener trên Camera chính và tắt các AudioListener dư thừa")]
+    [Range(0.0001f, 1f)] public float defaultSfxVolume = 1f;
     public bool autoFixDuplicateAudioListeners = true;
 
-    // Khóa lưu PlayerPrefs (giữ nguyên tên cũ để tương thích với MenuAudioManager)
-    private const string BGM_VOL_KEY = "Setting_BGM_Volume";
-    private const string SFX_VOL_KEY = "Setting_SFX_Volume";
-    private const string LAST_BGM_VOL_KEY = "Setting_Last_BGM_Volume";
-    private const string LAST_SFX_VOL_KEY = "Setting_Last_SFX_Volume";
-    private const string BGM_MUTE_KEY = "Setting_BGM_Mute";
-    private const string SFX_MUTE_KEY = "Setting_SFX_Mute";
-    private const float MIN_VOL = 0.0001f;
+    private AudioChannel bgm;
+    private AudioChannel sfx;
+    private bool playerDead;
+    private bool inMainMenu;
 
-    private class BusChannel
+    public event System.Action OnVolumeChanged;
+
+    public float CurrentBgmVolume => bgm.Volume;
+    public float CurrentSfxVolume => sfx.Volume;
+    public bool IsBgmMuted => bgm.Muted;
+    public bool IsSfxMuted => sfx.Muted;
+    public bool IsInMainMenu => inMainMenu;
+
+    // Các scene cũ chỉ có MenuAudioManager và lưu giá trị mặc định trên menu.
+    public static AudioManager GetOrCreate()
     {
-        public string busPath;
-        public string volKey;
-        public string lastVolKey;
-        public string muteKey;
-        public Bus bus;
-        public float volume;
-        public float lastVolumeBeforeMute;
-        public bool isMuted;
+        if (Instance != null) return Instance;
+
+        var menu = FindAnyObjectByType<MenuAudioManager>(FindObjectsInactive.Include);
+        var host = new GameObject(nameof(AudioManager));
+        host.SetActive(false);
+        var manager = host.AddComponent<AudioManager>();
+        if (menu != null)
+        {
+            manager.defaultBgmVolume = menu.defaultBgmVolume;
+            manager.defaultSfxVolume = menu.defaultSfxVolume;
+        }
+        host.SetActive(true);
+        return manager;
     }
-
-    private BusChannel bgmChannel;
-    private BusChannel sfxChannel;
-    private bool isPlayerDead;
-
-    public float CurrentBgmVolume => bgmChannel != null ? bgmChannel.volume : defaultBgmVolume;
-    public float CurrentSfxVolume => sfxChannel != null ? sfxChannel.volume : defaultSfxVolume;
-    public bool IsBgmMuted => bgmChannel != null && bgmChannel.isMuted;
-    public bool IsSfxMuted => sfxChannel != null && sfxChannel.isMuted;
 
     private void Awake()
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
-        Instance = this;
 
-        bgmChannel = CreateChannel("bus:/BGM", BGM_VOL_KEY, LAST_BGM_VOL_KEY, BGM_MUTE_KEY, defaultBgmVolume);
-        sfxChannel = CreateChannel("bus:/SFX", SFX_VOL_KEY, LAST_SFX_VOL_KEY, SFX_MUTE_KEY, defaultSfxVolume);
-        LoadSettings();
+        Instance = this;
+        bgm = new AudioChannel("BGM", defaultBgmVolume);
+        sfx = new AudioChannel("SFX", defaultSfxVolume);
     }
 
     private void Start()
     {
-        if (autoFixDuplicateAudioListeners)
-            FixDuplicateAudioListeners();
-
-        ReconnectBuses();
+        if (Instance != this) return;
+        if (autoFixDuplicateAudioListeners) FixDuplicateAudioListeners();
         ApplyAllVolumes();
     }
 
-    private BusChannel CreateChannel(string path, string volKey, string lastVolKey, string muteKey, float fallbackVol)
+    private void OnDestroy()
     {
-        return new BusChannel
+        if (Instance == this)
         {
-            busPath = path,
-            volKey = volKey,
-            lastVolKey = lastVolKey,
-            muteKey = muteKey,
-            volume = fallbackVol,
-            lastVolumeBeforeMute = fallbackVol
-        };
-    }
-
-    private void LoadSettings()
-    {
-        LoadChannel(bgmChannel, defaultBgmVolume);
-        LoadChannel(sfxChannel, defaultSfxVolume);
-    }
-
-    private void LoadChannel(BusChannel ch, float fallback)
-    {
-        ch.volume = Mathf.Clamp(PlayerPrefs.GetFloat(ch.volKey, fallback), MIN_VOL, 1f);
-        ch.lastVolumeBeforeMute = Mathf.Clamp(PlayerPrefs.GetFloat(ch.lastVolKey, fallback), MIN_VOL, 1f);
-        ch.isMuted = PlayerPrefs.GetInt(ch.muteKey, 0) == 1;
-    }
-
-    private void ReconnectBuses()
-    {
-        ConnectBus(bgmChannel);
-        ConnectBus(sfxChannel);
-    }
-
-    private void ConnectBus(BusChannel ch)
-    {
-        try
-        {
-            ch.bus = RuntimeManager.GetBus(ch.busPath);
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning($"[AudioManager] Chưa kết nối được {ch.busPath}: {e.Message}");
+            if (bgm != null) bgm.SetPaused(false);
+            if (sfx != null) sfx.SetPaused(false);
+            Instance = null;
         }
     }
 
-    // --- ĐIỀU KHIỂN ÂM LƯỢNG & MUTE ---
-    public void SetBGMVolume(float volume) => SetChannelVolume(bgmChannel, volume, isPlayerDead);
-    public void SetBGMMuted(bool muted) => SetChannelMuted(bgmChannel, muted, defaultBgmVolume, isPlayerDead);
-    public void SetSFXVolume(float volume) => SetChannelVolume(sfxChannel, volume, false);
-    public void SetSFXMuted(bool muted) => SetChannelMuted(sfxChannel, muted, defaultSfxVolume, false);
+    public void SetBGMVolume(float volume)
+    {
+        bgm.SetVolume(volume, playerDead || inMainMenu);
+        bgm.SetPaused(inMainMenu);
+        OnVolumeChanged?.Invoke();
+    }
+
+    public void SetBGMMuted(bool muted)
+    {
+        bgm.SetMuted(muted, playerDead || inMainMenu);
+        bgm.SetPaused(inMainMenu);
+        OnVolumeChanged?.Invoke();
+    }
+
+    public void SetSFXVolume(float volume)
+    {
+        sfx.SetVolume(volume, inMainMenu);
+        sfx.SetPaused(inMainMenu);
+        OnVolumeChanged?.Invoke();
+    }
+
+    public void SetSFXMuted(bool muted)
+    {
+        sfx.SetMuted(muted, inMainMenu);
+        sfx.SetPaused(inMainMenu);
+        OnVolumeChanged?.Invoke();
+    }
 
     public void SetPlayerDead(bool dead)
     {
-        isPlayerDead = dead;
-        ApplyChannel(bgmChannel, isPlayerDead);
+        playerDead = dead;
+        bgm.Apply(playerDead || inMainMenu, inMainMenu);
+    }
+
+    /// <summary>
+    /// Khi đang ở Main Menu: tạm dừng và tắt tiếng toàn bộ bus FMOD trong game (bus:/BGM & bus:/SFX)
+    /// để nhường không gian cho nhạc nền Main Menu riêng và không lọt SFX trong map.
+    /// </summary>
+    public void SetInMainMenu(bool menuActive)
+    {
+        inMainMenu = menuActive;
+        ApplyAllVolumes();
     }
 
     public void ApplyAllVolumes()
     {
-        ApplyChannel(bgmChannel, isPlayerDead);
-        ApplyChannel(sfxChannel, false);
+        bgm.Apply(playerDead || inMainMenu, inMainMenu);
+        sfx.Apply(inMainMenu, inMainMenu);
+        OnVolumeChanged?.Invoke();
     }
 
     [ContextMenu("Reset All Audio Settings To Default")]
     public void ResetToDefault()
     {
-        PlayerPrefs.DeleteKey(BGM_VOL_KEY);
-        PlayerPrefs.DeleteKey(SFX_VOL_KEY);
-        PlayerPrefs.DeleteKey(LAST_BGM_VOL_KEY);
-        PlayerPrefs.DeleteKey(LAST_SFX_VOL_KEY);
-        PlayerPrefs.DeleteKey(BGM_MUTE_KEY);
-        PlayerPrefs.DeleteKey(SFX_MUTE_KEY);
-        PlayerPrefs.Save();
-
-        LoadSettings();
+        ResetSavedSettings();
+        if (!Application.isPlaying) return;
+        bgm = new AudioChannel("BGM", defaultBgmVolume);
+        sfx = new AudioChannel("SFX", defaultSfxVolume);
         ApplyAllVolumes();
     }
 
-    private void SetChannelVolume(BusChannel ch, float volume, bool forceMute)
+    public static void ResetSavedSettings()
     {
-        if (volume <= MIN_VOL)
-        {
-            ch.isMuted = true;
-            ch.volume = MIN_VOL;
-        }
-        else
-        {
-            ch.isMuted = false;
-            ch.volume = Mathf.Clamp01(volume);
-            ch.lastVolumeBeforeMute = ch.volume;
-        }
-
-        SaveChannel(ch);
-        ApplyChannel(ch, forceMute);
-    }
-
-    private void SetChannelMuted(BusChannel ch, bool muted, float fallbackVol, bool forceMute)
-    {
-        ch.isMuted = muted;
-        if (muted)
-        {
-            if (ch.volume > MIN_VOL) ch.lastVolumeBeforeMute = ch.volume;
-            ch.volume = MIN_VOL;
-        }
-        else
-        {
-            ch.volume = ch.lastVolumeBeforeMute > MIN_VOL ? ch.lastVolumeBeforeMute : fallbackVol;
-        }
-
-        SaveChannel(ch);
-        ApplyChannel(ch, forceMute);
-    }
-
-    private void SaveChannel(BusChannel ch)
-    {
-        PlayerPrefs.SetFloat(ch.volKey, ch.volume);
-        PlayerPrefs.SetFloat(ch.lastVolKey, ch.lastVolumeBeforeMute);
-        PlayerPrefs.SetInt(ch.muteKey, ch.isMuted ? 1 : 0);
+        AudioChannel.ClearSettings("BGM");
+        AudioChannel.ClearSettings("SFX");
         PlayerPrefs.Save();
     }
 
-    private void ApplyChannel(BusChannel ch, bool forceMute)
+    private static void FixDuplicateAudioListeners()
     {
-        if (!ch.bus.isValid()) ConnectBus(ch);
-        if (!ch.bus.isValid()) return;
+        var listeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+        var mainCamera = Camera.main;
+        var primary = mainCamera != null ? mainCamera.GetComponent<AudioListener>() : null;
 
-        bool muteState = ch.isMuted || forceMute;
-        ch.bus.setMute(muteState);
-        ch.bus.setVolume(muteState ? MIN_VOL : ch.volume);
-    }
-
-    // --- HÀM PHÁT ÂM THANH FMOD AN TOÀN ---
-    public void PlayOneShot2D(EventReference evt)
-    {
-        if (evt.IsNull) return;
-        try { RuntimeManager.PlayOneShot(evt); }
-        catch (System.Exception e) { Debug.LogWarning($"[AudioManager] Lỗi phát 2D Event: {e.Message}"); }
-    }
-
-    public void PlayOneShot3D(EventReference evt, Vector3 position)
-    {
-        if (evt.IsNull) return;
-        try { RuntimeManager.PlayOneShot(evt, position); }
-        catch (System.Exception e) { Debug.LogWarning($"[AudioManager] Lỗi phát 3D Event: {e.Message}"); }
-    }
-
-    public void PlayOneShotAttached(EventReference evt, GameObject target)
-    {
-        if (evt.IsNull || target == null) return;
-        try { RuntimeManager.PlayOneShotAttached(evt, target); }
-        catch (System.Exception e) { Debug.LogWarning($"[AudioManager] Lỗi phát Attached Event: {e.Message}"); }
-    }
-
-    /// <summary>
-    /// Đảm bảo trong Scene chỉ có đúng 1 AudioListener đang bật để tránh cảnh báo spam trong Console.
-    /// </summary>
-    private void FixDuplicateAudioListeners()
-    {
-        AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
-        AudioListener primary = Camera.main != null ? Camera.main.GetComponent<AudioListener>() : null;
-
-        if (primary == null || !primary.enabled)
+        foreach (var listener in listeners)
         {
-            foreach (AudioListener listener in listeners)
+            if (!listener.enabled) continue;
+            if (primary == null || !primary.enabled) primary = listener;
+            else if (listener != primary) listener.enabled = false;
+        }
+    }
+
+    private sealed class AudioChannel
+    {
+        private const float MinVolume = 0.0001f;
+        private readonly string busPath;
+        private readonly string volumeKey;
+        private readonly string lastVolumeKey;
+        private readonly string muteKey;
+        private Bus bus;
+        private float lastVolume;
+
+        public float Volume => Muted ? MinVolume : lastVolume;
+        public bool Muted { get; private set; }
+
+        public AudioChannel(string name, float defaultVolume)
+        {
+            busPath = "bus:/" + name;
+            volumeKey = $"Setting_{name}_Volume";
+            lastVolumeKey = $"Setting_Last_{name}_Volume";
+            muteKey = $"Setting_{name}_Mute";
+            Muted = PlayerPrefs.GetInt(muteKey, 0) == 1;
+            float saved = PlayerPrefs.GetFloat(Muted ? lastVolumeKey : volumeKey, defaultVolume);
+            lastVolume = saved > MinVolume ? Mathf.Clamp01(saved) : defaultVolume;
+        }
+
+        public void SetVolume(float volume, bool forceMute)
+        {
+            if (volume > MinVolume) lastVolume = Mathf.Clamp01(volume);
+            SetMuted(volume <= MinVolume, forceMute);
+        }
+
+        public void SetMuted(bool muted, bool forceMute)
+        {
+            Muted = muted;
+            PlayerPrefs.SetFloat(volumeKey, Volume);
+            PlayerPrefs.SetFloat(lastVolumeKey, lastVolume);
+            PlayerPrefs.SetInt(muteKey, muted ? 1 : 0);
+            PlayerPrefs.Save();
+            Apply(forceMute);
+        }
+
+        public static void ClearSettings(string name)
+        {
+            PlayerPrefs.DeleteKey($"Setting_{name}_Volume");
+            PlayerPrefs.DeleteKey($"Setting_Last_{name}_Volume");
+            PlayerPrefs.DeleteKey($"Setting_{name}_Mute");
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (bus.isValid()) bus.setPaused(paused);
+        }
+
+        public void Apply(bool forceMute, bool pauseBus = false)
+        {
+            if (!bus.isValid())
             {
-                if (listener != null && listener.enabled)
+                try { bus = RuntimeManager.GetBus(busPath); }
+                catch (System.Exception error)
                 {
-                    primary = listener;
-                    break;
+                    Debug.LogWarning($"[AudioManager] {busPath}: {error.Message}");
+                    return;
                 }
             }
+            bus.setPaused(pauseBus);
+            bus.setMute(Muted || forceMute);
+            bus.setVolume(Volume);
         }
-
-        foreach (AudioListener listener in listeners)
-        {
-            if (listener != null && listener.enabled && listener != primary)
-            {
-                listener.enabled = false;
-                Debug.LogWarning($"[AudioManager] Đã tắt AudioListener dư thừa trên '{listener.gameObject.name}' (chỉ giữ '{primary?.gameObject.name}').");
-            }
-        }
-    }
-
-    private void OnDestroy()
-    {
-        if (Instance == this) Instance = null;
     }
 }

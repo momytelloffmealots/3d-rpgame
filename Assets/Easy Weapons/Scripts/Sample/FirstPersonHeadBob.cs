@@ -11,6 +11,8 @@ using FMOD.Studio;
 /// </summary>
 public class FirstPersonHeadBob : MonoBehaviour
 {
+    private const float DefaultFootstepVolume = 1.26f; // Tăng khoảng 2 dB cho mẫu thảm.
+
     [SerializeField] Transform head;
 
     [SerializeField] float headBobFrequency = 1.5f;
@@ -183,6 +185,10 @@ public class FirstPersonHeadBob : MonoBehaviour
         EventInstance footstepInst = RuntimeManager.CreateInstance(footstepsound);
         footstepInst.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
         footstepInst.setParameterByName("Surface", surfaceValue);
+        if (surfaceValue == 0f)
+        {
+            footstepInst.setVolume(DefaultFootstepVolume);
+        }
         footstepInst.start();
         footstepInst.release();
     }

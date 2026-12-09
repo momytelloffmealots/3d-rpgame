@@ -1,4 +1,4 @@
-using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using HealthSystem;
 
@@ -32,34 +32,28 @@ public class ExplosiveBarrel : MonoBehaviour
     public float interactionDistance = 4f;
 
     private bool exploded = false;
-    private Transform playerTransform;
+    private PlayerHealth player;
 
     private void Start()
     {
-        // Tự động tìm Player
-        PlayerHealth player = Object.FindAnyObjectByType<PlayerHealth>();
-        if (player != null)
-        {
-            playerTransform = player.transform;
-        }
+        player = FindAnyObjectByType<PlayerHealth>();
 
-        // Tự gán màu đỏ cho thùng để dễ nhận biết nếu chưa có vật liệu riêng
-        MeshRenderer mr = GetComponent<MeshRenderer>();
-        if (mr != null && mr.material != null)
-        {
-            // Tạo bản sao material và nhuộm đỏ nhạt để báo hiệu vật phát nổ
-            Material mat = new Material(mr.material);
-            mat.color = new Color(0.9f, 0.25f, 0.2f, 1f);
-            mr.material = mat;
-        }
+        var renderer = GetComponent<MeshRenderer>();
+        if (renderer == null || renderer.sharedMaterial == null) return;
+        var tint = new MaterialPropertyBlock();
+        renderer.GetPropertyBlock(tint, 0);
+        var red = new Color(0.9f, 0.25f, 0.2f);
+        tint.SetColor("_Color", red);
+        tint.SetColor("_BaseColor", red);
+        renderer.SetPropertyBlock(tint, 0);
     }
 
     private void Update()
     {
-        if (exploded || !allowKeyDetonation || playerTransform == null) return;
+        if (exploded || !allowKeyDetonation || player == null || player.IsDead || !GameFlowManager.IsPlaying || PlayerHUD.HasWon) return;
 
         // Kiểm tra khoảng cách người chơi để bấm E kích nổ
-        float dist = Vector3.Distance(transform.position, playerTransform.position);
+        float dist = Vector3.Distance(transform.position, player.transform.position);
         if (dist <= interactionDistance && Input.GetKeyDown(detonateKey))
         {
             Debug.Log($"[ExplosiveBarrel] Người chơi bấm [{detonateKey}] kích nổ thùng bom!");
@@ -98,45 +92,33 @@ public class ExplosiveBarrel : MonoBehaviour
         {
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         }
-        else
+        else if (explosionRadius > 0f)
         {
-            // 2. Dự phòng: tự tính sát thương diện rộng và lực nổ nếu không có Prefab
-            Collider[] colliders = Physics.OverlapSphere(transform.position, explosionRadius);
-            foreach (Collider col in colliders)
-            {
-                float dist = Vector3.Distance(transform.position, col.transform.position);
-                float factor = 1f - Mathf.Clamp01(dist / explosionRadius);
-                float finalDamage = explosionDamage * factor;
-
-                // Gây sát thương nếu là người chơi
-                PlayerHealth pHealth = col.GetComponentInParent<PlayerHealth>();
-                if (pHealth != null)
-                {
-                    pHealth.TakeDamage(finalDamage, DamageSource.Explosion);
-                }
-                else
-                {
-                    col.gameObject.SendMessageUpwards("ChangeHealth", -finalDamage, SendMessageOptions.DontRequireReceiver);
-                }
-
-                // Tác động lực đẩy nổ
-                Rigidbody rb = col.attachedRigidbody;
-                if (rb != null)
-                {
-                    rb.AddExplosionForce(explosionForce, transform.position, explosionRadius, 1f, ForceMode.Impulse);
-                }
-            }
+            ApplyBlast();
         }
 
-        // Tắt hiển thị và va chạm của thùng
-        MeshRenderer[] renderers = GetComponentsInChildren<MeshRenderer>();
-        foreach (var r in renderers) r.enabled = false;
-
-        Collider[] cols = GetComponentsInChildren<Collider>();
-        foreach (var c in cols) c.enabled = false;
-
-        // Xóa đối tượng sau 1 giây
+        gameObject.SetActive(false);
         Destroy(gameObject, 1.5f);
+    }
+
+    private void ApplyBlast()
+    {
+        var hitPlayers = new HashSet<PlayerHealth>();
+        var pushedBodies = new HashSet<Rigidbody>();
+        foreach (var collider in Physics.OverlapSphere(transform.position, explosionRadius))
+        {
+            var body = collider.attachedRigidbody;
+            if (body != null && pushedBodies.Add(body))
+                body.AddExplosionForce(explosionForce, transform.position, explosionRadius, 1f, ForceMode.Impulse);
+
+            var target = collider.GetComponentInParent<PlayerHealth>();
+            if (target != null && !hitPlayers.Add(target)) continue;
+            var position = target != null ? target.transform.position : collider.transform.position;
+            float distance = Vector3.Distance(transform.position, position);
+            float damage = explosionDamage * (1f - Mathf.Clamp01(distance / explosionRadius));
+            if (target != null) target.TakeDamage(damage, DamageSource.Explosion);
+            else collider.SendMessageUpwards("ChangeHealth", -damage, SendMessageOptions.DontRequireReceiver);
+        }
     }
 
     private void OnDrawGizmosSelected()

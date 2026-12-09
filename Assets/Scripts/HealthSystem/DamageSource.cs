@@ -6,8 +6,7 @@ namespace HealthSystem
     public enum DamageSource
     {
         Generic,    // Sát thương chung
-        Bullet,     // Đạn từ súng / turret
-        Explosion,  // Bom / lựu đạn / thùng nổ
-        Fall        // Rơi từ trên cao xuống đất
+        Explosion = 2,  // Bom / lựu đạn / thùng nổ
+        Fall = 3        // Rơi từ trên cao xuống đất
     }
 }

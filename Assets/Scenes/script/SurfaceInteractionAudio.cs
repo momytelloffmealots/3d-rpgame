@@ -78,24 +78,16 @@ public class SurfaceInteractionAudio : MonoBehaviour
 
     private SurfaceAudio GetSurfaceAudio(string tag)
     {
-        // 1. Ưu tiên tìm đúng Tag va chạm (VD: Ground, Wood)
-        foreach (SurfaceAudio surface in surfaces)
+        SurfaceAudio any = null;
+        SurfaceAudio untagged = null;
+        if (surfaces == null) return null;
+        foreach (var surface in surfaces)
         {
+            if (surface == null) continue;
             if (surface.targetTag == tag) return surface;
+            if (surface.targetTag == "Any" && any == null) any = surface;
+            if (surface.targetTag == "Untagged" && untagged == null) untagged = surface;
         }
-
-        // 2. Dự phòng: mục "Any"
-        foreach (SurfaceAudio surface in surfaces)
-        {
-            if (surface.targetTag == "Any") return surface;
-        }
-
-        // 3. Dự phòng cuối: mục "Untagged"
-        foreach (SurfaceAudio surface in surfaces)
-        {
-            if (surface.targetTag == "Untagged") return surface;
-        }
-
-        return null;
+        return any ?? untagged;
     }
 }

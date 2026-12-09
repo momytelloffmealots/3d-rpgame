@@ -23,6 +23,7 @@ public class AudioSnapshotController : MonoBehaviour
     private EventInstance healthInstance;
 
     private bool isPaused;
+    private float healthPercent = 100f;
 
     private void Awake()
     {
@@ -42,7 +43,7 @@ public class AudioSnapshotController : MonoBehaviour
             try
             {
                 healthInstance = RuntimeManager.CreateInstance(healthEventPath);
-                healthInstance.setParameterByName("Health", 100f);
+                healthInstance.setParameterByName("Health", healthPercent);
                 healthInstance.start();
             }
             catch (System.Exception e)
@@ -68,14 +69,12 @@ public class AudioSnapshotController : MonoBehaviour
     /// </summary>
     public void UpdatePlayerHealth(float currentHealth, float maxHealth, bool isDead)
     {
-        if (!healthInstance.isValid()) return;
-
         // Khi nhân vật đã tử trận, trả tham số Health về 100 để tắt tiếng nhịp tim
-        float hpPercent = isDead
+        healthPercent = isDead
             ? 100f
             : Mathf.Clamp((currentHealth / Mathf.Max(1f, maxHealth)) * 100f, 0f, 100f);
 
-        healthInstance.setParameterByName("Health", hpPercent);
+        if (healthInstance.isValid()) healthInstance.setParameterByName("Health", healthPercent);
     }
 
     private void SetSnapshotActive(ref EventInstance instance, string snapshotPath, bool active)

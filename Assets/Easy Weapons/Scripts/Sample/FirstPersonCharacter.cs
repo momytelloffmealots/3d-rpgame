@@ -1,155 +1,341 @@
-﻿using UnityEngine;
-using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class FirstPersonCharacter : MonoBehaviour
 {
 	[SerializeField] private float runSpeed = 8f;                                       // The speed at which we want the character to move
 	[SerializeField] private float strafeSpeed = 4f;                                    // The speed at which we want the character to be able to strafe
 	[SerializeField] private float jumpPower = 5f;                                      // The power behind the characters jump. increase for higher jumps
-	
-	[SerializeField] private AdvancedSettings advanced = new AdvancedSettings();        // The container for the advanced settings ( done this way so that the advanced setting are exposed under a foldout
+
+	[SerializeField] private AdvancedSettings advanced = new AdvancedSettings();        // The container for the advanced settings
 	[SerializeField] private bool lockCursor = true;
 
-	[System.Serializable]
-	public class AdvancedSettings                                                       // The advanced settings
-	{
-		public float gravityMultiplier = 1f;                                            // Changes the way gravity effect the player ( realistic gravity can look bad for jumping in game )
-		public PhysicsMaterial zeroFrictionMaterial;                                     // Material used for zero friction simulation
-		public PhysicsMaterial highFrictionMaterial;                                     // Material used for high friction ( can stop character sliding down slopes )
-		public float groundStickyEffect = 5f;											// power of 'stick to ground' effect - prevents bumping down slopes.
-	}
-	
-	private CapsuleCollider capsule;                                                    // The capsule collider for the first person character
-	private const float jumpRayLength = 0.7f;                                           // The length of the ray used for testing against the ground when jumping
-	public bool grounded { get; private set; }
-	private Vector2 input;
-	private IComparer rayHitComparer;
-	
-	void Awake ()
-	{
-		// Set up a reference to the capsule collider.
-		capsule = GetComponent<Collider>() as CapsuleCollider;
-		grounded = true;
-		rayHitComparer = new RayHitComparer();
+	[Header("Ground & Jump Stability")]
+	[SerializeField] private float maxSlopeAngle = 55f;
+	[SerializeField] private float groundCheckTolerance = 0.10f;
+	[SerializeField] private float coyoteTime = 0.10f;
+	[SerializeField] private float jumpBufferTime = 0.12f;
+	[SerializeField] private float jumpGroundLockTime = 0.15f;
 
-		if (lockCursor)
+	[System.Serializable]
+	public class AdvancedSettings
+	{
+		public float gravityMultiplier = 1f;                                            // Changes the way gravity effect the player
+		public PhysicsMaterial zeroFrictionMaterial;                                    // Material used for zero friction simulation
+		public PhysicsMaterial highFrictionMaterial;                                    // Material used for high friction (stop sliding down slopes)
+		public float groundStickyEffect = 5f;                                           // Legacy setting kept for serialization compatibility
+	}
+
+	private CapsuleCollider capsule;
+	private Rigidbody rb;
+	private PhysicsMaterial runtimeZeroFriction;
+	private PhysicsMaterial runtimeHighFriction;
+
+	public bool grounded { get; private set; }
+	private Vector3 groundNormal = Vector3.up;
+	private Vector2 input;
+
+	private float coyoteTimer;
+	private float jumpBufferTimer;
+	private float jumpLockTimer;
+	private readonly List<Vector3> wallNormals = new List<Vector3>(8);
+
+	void Awake()
+	{
+		capsule = GetComponent<CapsuleCollider>();
+		rb = GetComponent<Rigidbody>();
+		grounded = true;
+
+		if (rb != null)
 		{
-			Cursor.lockState = CursorLockMode.Locked;
-			Cursor.visible = false;
+			rb.freezeRotation = true;
+			if (rb.collisionDetectionMode == CollisionDetectionMode.Discrete)
+			{
+				rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+			}
 		}
-		else
+
+		EnsurePhysicsMaterials();
+
+		if (GameFlowManager.Instance == null)
+		{
+			if (lockCursor)
+			{
+				Cursor.lockState = CursorLockMode.Locked;
+				Cursor.visible = false;
+			}
+			else
+			{
+				Cursor.lockState = CursorLockMode.None;
+				Cursor.visible = true;
+			}
+		}
+	}
+
+	void OnEnable()
+	{
+		wallNormals.Clear();
+		jumpBufferTimer = 0f;
+		jumpLockTimer = 0f;
+	}
+
+	void OnDisable()
+	{
+		wallNormals.Clear();
+		jumpBufferTimer = 0f;
+
+		if (GameFlowManager.Instance == null)
 		{
 			Cursor.lockState = CursorLockMode.None;
 			Cursor.visible = true;
 		}
 	}
 
-	void OnDisable()
+	void OnDestroy()
 	{
-		Cursor.lockState = CursorLockMode.None;
-		Cursor.visible = true;
+		if (runtimeZeroFriction != null) Destroy(runtimeZeroFriction);
+		if (runtimeHighFriction != null) Destroy(runtimeHighFriction);
 	}
-	
+
+	private void EnsurePhysicsMaterials()
+	{
+		if (advanced.zeroFrictionMaterial == null)
+		{
+			runtimeZeroFriction = new PhysicsMaterial("FPS_ZeroFriction_Runtime")
+			{
+				dynamicFriction = 0f,
+				staticFriction = 0f,
+				bounciness = 0f,
+				frictionCombine = PhysicsMaterialCombine.Minimum,
+				bounceCombine = PhysicsMaterialCombine.Minimum
+			};
+			advanced.zeroFrictionMaterial = runtimeZeroFriction;
+		}
+
+		if (advanced.highFrictionMaterial == null)
+		{
+			runtimeHighFriction = new PhysicsMaterial("FPS_HighFriction_Runtime")
+			{
+				dynamicFriction = 1f,
+				staticFriction = 1f,
+				bounciness = 0f,
+				frictionCombine = PhysicsMaterialCombine.Maximum,
+				bounceCombine = PhysicsMaterialCombine.Minimum
+			};
+			advanced.highFrictionMaterial = runtimeHighFriction;
+		}
+	}
+
 	void Update()
 	{
-		if (Input.GetMouseButtonUp(0))
+		if (GameFlowManager.IsPlaying)
 		{
-			Cursor.lockState = CursorLockMode.Locked;
-			Cursor.visible = false;
-		}
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
-	}
-	
-	
-	public void FixedUpdate ()
-	{
-		float speed = runSpeed;
-		
-		float h = Input.GetAxis("Horizontal");
-		float v = Input.GetAxis("Vertical");
-		bool jump = Input.GetButton("Jump");
-		
-		input = new Vector2( h, v );
-
-		// normalize input if it exceeds 1 in combined length:
-		if (input.sqrMagnitude > 1) input.Normalize();
-		
-		// Get a vector which is desired move as a world-relative direction, including speeds
-		Vector3 desiredMove = transform.forward * input.y * speed + transform.right * input.x * strafeSpeed;
-		
-		// preserving current y velocity (for falling, gravity)
-		float yv = GetComponent<Rigidbody>().linearVelocity.y;
-		
-		// add jump power
-		if (grounded && jump) {
-			yv += jumpPower;
-			grounded = false;
-		}
-		
-		// Set the rigidbody's velocity according to the ground angle and desired move
-		GetComponent<Rigidbody>().linearVelocity = desiredMove + Vector3.up * yv;
-		
-		// Use low/high friction depending on whether we're moving or not
-		if (desiredMove.magnitude > 0 || !grounded)
-		{
-			GetComponent<Collider>().material = advanced.zeroFrictionMaterial;
-		} else {
-			GetComponent<Collider>().material = advanced.highFrictionMaterial;
-		}
-
-		
-		// Ground Check:
-		
-		// Create a ray that points down from the centre of the character.
-		Ray ray = new Ray(transform.position, -transform.up);
-		
-		// Raycast slightly further than the capsule (as determined by jumpRayLength)
-		RaycastHit[] hits = Physics.RaycastAll(ray, capsule.height * jumpRayLength );
-		System.Array.Sort (hits, rayHitComparer);
-		
-		
-		if (grounded || GetComponent<Rigidbody>().linearVelocity.y < jumpPower * .5f)
-		{
-			// Default value if nothing is detected:
-			grounded = false;
-			// Check every collider hit by the ray
-			for (int i = 0; i < hits.Length; i++)
+			if (Input.GetButtonDown("Jump"))
 			{
-				// Check it's not a trigger
-				if (!hits[i].collider.isTrigger)
+				jumpBufferTimer = jumpBufferTime;
+			}
+
+			if (Input.GetMouseButtonUp(0))
+			{
+				Cursor.lockState = CursorLockMode.Locked;
+				Cursor.visible = false;
+			}
+		}
+
+		if (GameFlowManager.Instance == null && Input.GetKeyDown(KeyCode.Escape))
+		{
+			Cursor.lockState = CursorLockMode.None;
+			Cursor.visible = true;
+		}
+	}
+
+	private void OnCollisionStay(Collision collision)
+	{
+		if (collision == null || collision.collider == null || collision.collider.isTrigger) return;
+
+		int count = collision.contactCount;
+		for (int i = 0; i < count; i++)
+		{
+			Vector3 normal = collision.GetContact(i).normal;
+			// Chỉ ghi nhận mặt tường dựng đứng (không tính sàn hoặc trần) để tránh kẹt tường/góc khi nhảy
+			if (normal.y > -0.45f && normal.y < 0.45f)
+			{
+				Vector3 horiz = new Vector3(normal.x, 0f, normal.z);
+				if (horiz.sqrMagnitude > 0.001f)
 				{
-					// The character is grounded, and we store the ground angle (calculated from the normal)
-					grounded = true;
-					
-					// stick to surface - helps character stick to ground - specially when running down slopes
-					//if (rigidbody.velocity.y <= 0) {
-					GetComponent<Rigidbody>().position = Vector3.MoveTowards (GetComponent<Rigidbody>().position, hits[i].point + Vector3.up * capsule.height*.5f, Time.deltaTime * advanced.groundStickyEffect);
-					//}
-					GetComponent<Rigidbody>().linearVelocity = new Vector3(GetComponent<Rigidbody>().linearVelocity.x, 0, GetComponent<Rigidbody>().linearVelocity.z);
-					break;
+					wallNormals.Add(horiz.normalized);
 				}
 			}
 		}
-		
-		Debug.DrawRay(ray.origin, ray.direction * capsule.height * jumpRayLength, grounded ? Color.green : Color.red );
-
-
-		// add extra gravity
-		GetComponent<Rigidbody>().AddForce(Physics.gravity * (advanced.gravityMultiplier - 1));
 	}
 
-	
-	//used for comparing distances
-	class RayHitComparer: IComparer
+	public void FixedUpdate()
 	{
-		public int Compare(object x, object y)
+		if (rb == null || capsule == null) return;
+
+		float dt = Time.fixedDeltaTime;
+		if (jumpLockTimer > 0f) jumpLockTimer = Mathf.Max(0f, jumpLockTimer - dt);
+		if (jumpBufferTimer > 0f) jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - dt);
+
+		// 1. Kiểm tra chạm đất bằng SphereCast (bỏ qua collider của chính Player & lọc góc dốc)
+		CheckGrounded();
+
+		if (grounded)
 		{
-			return ((RaycastHit)x).distance.CompareTo(((RaycastHit)y).distance);
-		}	
+			coyoteTimer = coyoteTime;
+		}
+		else if (coyoteTimer > 0f)
+		{
+			coyoteTimer = Mathf.Max(0f, coyoteTimer - dt);
+		}
+
+		// 2. Đọc input di chuyển
+		float h = Input.GetAxis("Horizontal");
+		float v = Input.GetAxis("Vertical");
+		input = new Vector2(h, v);
+		if (input.sqrMagnitude > 1f) input.Normalize();
+
+		Vector3 desiredMove = transform.forward * input.y * runSpeed + transform.right * input.x * strafeSpeed;
+
+		// 3. Tránh đâm kẹt vào tường / góc vuông khi di chuyển hoặc đang nhảy trên không
+		if (wallNormals.Count > 0 && desiredMove.sqrMagnitude > 0.0001f)
+		{
+			desiredMove = ResolveWallBlocking(desiredMove);
+		}
+
+		float yv = rb.linearVelocity.y;
+
+		// 4. Xử lý nhảy (có Jump Buffer + Coyote Time + khóa ground check ngắn sau khi cất cánh)
+		bool wantsJump = jumpBufferTimer > 0f || (grounded && Input.GetButton("Jump") && jumpLockTimer <= 0f);
+		bool canJump = (grounded || coyoteTimer > 0f) && jumpLockTimer <= 0f;
+
+		if (canJump && wantsJump)
+		{
+			yv = jumpPower;
+			grounded = false;
+			groundNormal = Vector3.up;
+			coyoteTimer = 0f;
+			jumpBufferTimer = 0f;
+			jumpLockTimer = jumpGroundLockTime;
+		}
+
+		// 5. Chiếu vận tốc theo độ dốc khi đang đứng trên sàn để leo dốc/bậc mượt mà và không bị lơ lửng
+		Vector3 finalVelocity;
+		if (grounded && desiredMove.sqrMagnitude > 0.0001f)
+		{
+			Vector3 slopeMove = Vector3.ProjectOnPlane(desiredMove, groundNormal);
+			if (slopeMove.sqrMagnitude > 0.0001f)
+			{
+				slopeMove = slopeMove.normalized * desiredMove.magnitude;
+			}
+			float finalY = slopeMove.y > 0.01f
+				? Mathf.Max(yv, slopeMove.y)
+				: Mathf.Min(yv, slopeMove.y);
+			finalVelocity = new Vector3(slopeMove.x, finalY, slopeMove.z);
+		}
+		else
+		{
+			finalVelocity = new Vector3(desiredMove.x, yv, desiredMove.z);
+		}
+
+		rb.linearVelocity = finalVelocity;
+
+		// 6. Chuyển PhysicsMaterial: 0 ma sát khi di chuyển/trên không để không dính tường, ma sát cao khi đứng yên trên dốc
+		if (desiredMove.sqrMagnitude > 0.001f || !grounded)
+		{
+			capsule.material = advanced.zeroFrictionMaterial;
+		}
+		else
+		{
+			capsule.material = advanced.highFrictionMaterial;
+		}
+
+		// 7. Trọng lực bổ sung (chỉ áp dụng khi đang trên không để tránh ép dính sàn gây kẹt cạnh)
+		if (!grounded && !Mathf.Approximately(advanced.gravityMultiplier, 1f))
+		{
+			rb.AddForce(Physics.gravity * (advanced.gravityMultiplier - 1f), ForceMode.Acceleration);
+		}
+
+		wallNormals.Clear();
 	}
-	
+
+	private Vector3 ResolveWallBlocking(Vector3 move)
+	{
+		Vector3 adjusted = move;
+		for (int i = 0; i < wallNormals.Count; i++)
+		{
+			Vector3 n = wallNormals[i];
+			float intoWall = Vector3.Dot(adjusted, n);
+			if (intoWall < 0f)
+			{
+				adjusted -= n * intoWall;
+			}
+		}
+
+		// Nếu kẹt giữa 2 mặt tường tạo góc hẹp/vuông, không ép vận tốc ngang đâm sâu vào góc
+		if (wallNormals.Count > 1)
+		{
+			for (int i = 0; i < wallNormals.Count; i++)
+			{
+				if (Vector3.Dot(adjusted, wallNormals[i]) < -0.01f)
+				{
+					return Vector3.zero;
+				}
+			}
+		}
+
+		return adjusted;
+	}
+
+	private void CheckGrounded()
+	{
+		if (jumpLockTimer > 0f)
+		{
+			grounded = false;
+			groundNormal = Vector3.up;
+			return;
+		}
+
+		float scaleY = Mathf.Abs(transform.lossyScale.y);
+		float scaleXZ = Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
+
+		float radius = Mathf.Max(0.05f, capsule.radius * scaleXZ);
+		float height = Mathf.Max(radius * 2f, capsule.height * scaleY);
+		float halfHeight = height * 0.5f;
+
+		float castRadius = radius * 0.88f;
+		Vector3 worldCenter = transform.TransformPoint(capsule.center);
+		// Bắt đầu từ tâm capsule để tránh đâm trần và tránh overlap sàn ngay điểm xuất phát
+		Vector3 origin = worldCenter + Vector3.up * 0.04f;
+		float extraDist = grounded ? (groundCheckTolerance + 0.08f) : groundCheckTolerance;
+		float castDistance = Mathf.Max(0.05f, (halfHeight - castRadius) + 0.04f + extraDist);
+
+		RaycastHit[] hits = Physics.SphereCastAll(origin, castRadius, Vector3.down, castDistance, ~0, QueryTriggerInteraction.Ignore);
+
+		bool foundGround = false;
+		float bestDistance = float.MaxValue;
+		Vector3 bestNormal = Vector3.up;
+		float minGroundNormalY = Mathf.Cos(maxSlopeAngle * Mathf.Deg2Rad);
+
+		for (int i = 0; i < hits.Length; i++)
+		{
+			RaycastHit hit = hits[i];
+			if (hit.collider == null || hit.collider.isTrigger) continue;
+			if (hit.collider.transform.IsChildOf(transform)) continue;
+			if (hit.distance <= 0f && hit.point == Vector3.zero) continue;
+			if (hit.normal.y < minGroundNormalY) continue;
+
+			if (hit.distance < bestDistance)
+			{
+				bestDistance = hit.distance;
+				bestNormal = hit.normal;
+				foundGround = true;
+			}
+		}
+
+		grounded = foundGround;
+		groundNormal = foundGround ? bestNormal : Vector3.up;
+
+		Debug.DrawRay(origin, Vector3.down * (castDistance + castRadius), grounded ? Color.green : Color.red);
+	}
 }

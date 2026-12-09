@@ -102,50 +102,29 @@ namespace Sydewa
                 ResetEvents();
             }
 
-            // --- FMOD: KHỞI TẠO NHẠC NỀN ĐỘNG THEO NGÀY/ĐÊM (Chỉ chạy khi Play Mode) ---
-            if (Application.isPlaying && !dayNightBGMEvent.IsNull)
-            {
-                bgmInstance = FMODUnity.RuntimeManager.CreateInstance(dayNightBGMEvent);
-                float initialBgmVol = PlayerPrefs.GetFloat("Setting_BGM_Volume", 0.25f);
-                if (bgmInstance.isValid())
-                {
-                    bgmInstance.setVolume(initialBgmVol);
-                    bgmInstance.start();
-                }
-            }
-            // --------------------------------------------------------
         }
 
         private void Update()
         {
-            if (Preset == null)
-                return;
-
             if (Application.isPlaying)
             {
                 //(Replace with a reference to your game time if needed)
-                if (IsDayCycleOn)
+                if (Preset != null && IsDayCycleOn)
                 {
                     TimeOfDay += (Time.deltaTime / CycleDuration) * 24f;
                     TimeOfDay %= 24; //Modulus to ensure always between 0-24
                 }
-                UpdateLighting(TimeOfDay / 24f);
 
-                if (IsMoonActive && MoonDirectionalLight != null)
-                {
-                    UpdateMoonLighting(TimeOfDay / 24f);
-                }
-
-                // --- FMOD DYNAMIC MUSIC: Truyền giờ hiện tại (0..24) vào Parameter "hours" để chuyển nhạc Sáng/Trưa/Tối ---
-                if (bgmInstance.isValid())
-                {
-                    bgmInstance.setParameterByName("hours", TimeOfDay);
-                }
-                // -------------------------------------------------
+                UpdateDayNightMusic();
             }
-            else
+
+            if (Preset == null)
+                return;
+
+            UpdateLighting(TimeOfDay / 24f);
+            if (Application.isPlaying && IsMoonActive && MoonDirectionalLight != null)
             {
-                UpdateLighting(TimeOfDay / 24f);
+                UpdateMoonLighting(TimeOfDay / 24f);
             }
 
 
@@ -177,37 +156,32 @@ namespace Sydewa
             }
         }
 
-        // --- FMOD: HỦY ÂM THANH KHI ĐỔI SCENE / TẮT GAME ---
-        // Bắt buộc phải có đoạn này nếu không nhạc sẽ bị kẹt lại trong bộ nhớ
+        private void UpdateDayNightMusic()
+        {
+            if (bgmInstance.isValid())
+            {
+                bgmInstance.setParameterByName("hours", TimeOfDay);
+                return;
+            }
+
+            if (!GameFlowManager.IsPlaying || dayNightBGMEvent.IsNull)
+                return;
+
+            AudioManager.GetOrCreate();
+            bgmInstance = FMODUnity.RuntimeManager.CreateInstance(dayNightBGMEvent);
+            if (bgmInstance.isValid())
+            {
+                bgmInstance.setParameterByName("hours", TimeOfDay);
+                bgmInstance.start();
+            }
+        }
+
         private void OnDestroy()
         {
             if (bgmInstance.isValid())
             {
-                bgmInstance.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT); // Dừng nhạc và cho phép Fade Out mượt mà
-                bgmInstance.release(); // Giải phóng RAM
-            }
-        }
-        // ---------------------------------------------------
-
-        /// <summary>
-        /// Tạm dừng hoặc tiếp tục phát nhạc nền FMOD (dùng khi người chơi chết / hồi sinh)
-        /// </summary>
-        public void SetBGMPaused(bool isPaused)
-        {
-            if (bgmInstance.isValid())
-            {
-                bgmInstance.setPaused(isPaused);
-            }
-        }
-
-        /// <summary>
-        /// Điều chỉnh âm lượng nhạc nền FMOD
-        /// </summary>
-        public void SetBGMVolume(float volume)
-        {
-            if (bgmInstance.isValid())
-            {
-                bgmInstance.setVolume(volume);
+                bgmInstance.stop(FMOD.Studio.STOP_MODE.IMMEDIATE);
+                bgmInstance.release();
             }
         }
 
@@ -289,7 +263,7 @@ namespace Sydewa
                     SunDirectionalLight.shadowStrength = _shadowStrength;
 
                 // Set skybox parameter
-                if (IsSkyBoxOn)
+                if (IsSkyBoxOn && skyboxMat != null && !string.IsNullOrEmpty(customPropertyName))
                 {
                     skyboxMat.SetFloat(customPropertyName, skyboxParam);
                 }
@@ -350,38 +324,21 @@ namespace Sydewa
         //Try to find a directional light and skybox material to use if we haven't set one
         private void OnValidate()
         {
-            //---------------------------Directional Light ----------------------------
-            if (SunDirectionalLight != null)
-                return;
-
-            //Search for lighting tab sun
-            if (RenderSettings.sun == null)
+            if (SunDirectionalLight == null)
             {
                 SunDirectionalLight = RenderSettings.sun;
-            }
-            //Search scene for light that fits criteria (directional)
-            else
-            {
-                Light[] lights = GameObject.FindObjectsOfType<Light>();
-                foreach (Light light in lights)
+                if (SunDirectionalLight == null)
                 {
-                    if (light.type == LightType.Directional)
+                    foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None))
                     {
+                        if (light.type != LightType.Directional) continue;
                         SunDirectionalLight = light;
-                        return;
+                        break;
                     }
                 }
             }
 
-            //--------------------------Skybox-------------------------------
-
-            if (skyboxMat != null)
-                return;
-
-            if (RenderSettings.skybox != null)
-            {
-                skyboxMat = RenderSettings.skybox;
-            }
+            if (skyboxMat == null) skyboxMat = RenderSettings.skybox;
 
             //------Moon
             if (IsMoonActive && MoonDirectionalLight != null)

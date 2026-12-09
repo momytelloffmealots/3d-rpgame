@@ -1,512 +1,352 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using HealthSystem;
 
 /// <summary>
-/// Giao diện HUD hiển thị máu, hiệu ứng chớp đỏ khi bị thương, màn hình tử trận,
-/// màn hình Chiến Thắng (Victory Screen) khi bắn nổ TV (200 HP) và phím tắt test.
-/// Sử dụng OnGUI với Texture tự sinh (Texture2D) đảm bảo chạy mượt và hiển thị 100% không lo lỗi Canvas.
+/// Giao diện Tactical HUD hiện đại (100% UGUI + TextMeshPro):
+/// - Thanh máu mượt kèm damage trail và đổi màu theo ngưỡng nguy hiểm.
+/// - Thẻ vũ khí & đạn / nhiệt độ Laser đồng bộ trực tiếp từ WeaponSystem.
+/// - Mục tiêu TV, đồng hồ đếm ngược và gợi ý tương tác.
+/// - Hiệu ứng chớp đỏ khi trúng đạn & viền cảnh báo khi máu <= 25%.
+/// - Bảng gợi ý phím tắt thu gọn, bấm [F1] để bung/thu.
 /// </summary>
 public class PlayerHUD : MonoBehaviour
 {
     public static PlayerHUD Instance { get; private set; }
 
-    [Header("=== THAM CHIẾU ===")]
+    public static bool HasWon => GameFlowManager.IsVictory;
+
+    public static bool HasModernWeaponUI => Instance != null && Instance.weaponNameText != null;
+
+    [Header("=== THAM CHIẾU GAMEPLAY ===")]
     [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private WeaponSystem weaponSystem;
 
-    [Header("=== CẤU HÌNH GIAO DIỆN ===")]
-    [Tooltip("Hiển thị bảng hướng dẫn phím tắt ở góc màn hình")]
-    public bool showGuide = true;
+    [Header("=== HEALTH HUD ===")]
+    public Image healthFillImage;
+    public Image healthTrailImage;
+    public TMP_Text healthValueText;
 
-    [Tooltip("Phím ẩn/hiện bảng phím tắt")]
+    [Header("=== SCREEN FEEDBACK ===")]
+    public CanvasGroup damageFlashGroup;
+    public CanvasGroup lowHealthPulseGroup;
+
+    [Header("=== WEAPON & AMMO HUD ===")]
+    public TMP_Text weaponNameText;
+    public TMP_Text ammoValueText;
+    public TMP_Text ammoSubLabelText;
+    public Image ammoFillImage;
+
+    [Header("=== OBJECTIVE & TV BOSS BAR ===")]
+    public TMP_Text objectiveTitleText;
+    public GameObject tvBossBarContainer;
+    public Image tvBossFillImage;
+    public TMP_Text tvBossHpText;
+
+    [Header("=== HƯỚNG DẪN PHÍM TẮT [F1] ===")]
     public KeyCode toggleGuideKey = KeyCode.F1;
+    public bool showGuide = false;
+    public GameObject collapsedHintBadge;
+    public GameObject expandedGuidePanel;
 
-    // Màu sắc
-    private Color healthyColor = new Color(0.18f, 0.8f, 0.44f);  // Xanh lá (#2ECC71)
-    private Color warningColor = new Color(0.95f, 0.61f, 0.07f); // Vàng (#F39C12)
-    private Color criticalColor = new Color(0.91f, 0.3f, 0.24f); // Đỏ (#E74C3C)
+    private readonly Color healthyColor = new Color(0.18f, 0.80f, 0.44f, 1f);
+    private readonly Color warningColor = new Color(0.96f, 0.62f, 0.04f, 1f);
+    private readonly Color criticalColor = new Color(0.94f, 0.27f, 0.27f, 1f);
 
-    // Trạng thái hiển thị
     private float displayedHealth = 100f;
+    private float trailHealth = 100f;
     private float damageFlashAlpha = 0f;
 
-    // Trạng thái Chiến Thắng & TV Boss
-    private bool isVictory = false;
-    private float tvCurrentHealth = 200f;
-    private float tvMaxHealth = 200f;
-    private bool tvEngaged = false;
+    private int lastTimerSecond = -1;
 
-    // Texture tự sinh
-    private Texture2D whiteTexture;
-    private Texture2D darkBgTexture;
-
-    // GUIStyles
-    private GUIStyle hpTextStyle;
-    private GUIStyle deathTitleStyle;
-    private GUIStyle deathSubtitleStyle;
-    private GUIStyle guideStyle;
-    private GUIStyle guideHeaderStyle;
-    private GUIStyle victoryTitleStyle;
-    private GUIStyle victorySubtitleStyle;
-    private GUIStyle victoryBtnStyle;
-    private GUIStyle tvBossTextStyle;
-    private bool stylesInitialized = false;
+    private GameObject lastWeaponObj;
+    private Weapon cachedWeapon;
+    private bool eventsBound;
 
     private void Awake()
     {
-        if (Instance == null)
+        if (Instance == null || Instance == this)
         {
             Instance = this;
         }
 
-        if (playerHealth == null)
+        ResolveGameplayReferences();
+    }
+
+    private void OnEnable()
+    {
+        if (Instance == null || Instance == this)
         {
-            playerHealth = Object.FindAnyObjectByType<PlayerHealth>();
+            Instance = this;
         }
+
+        ResolveGameplayReferences();
+        BindEvents();
+
+        if (playerHealth != null)
+        {
+            displayedHealth = playerHealth.CurrentHealth;
+            trailHealth = playerHealth.CurrentHealth;
+        }
+
+        ApplyGuideState();
+        RefreshObjectiveUI();
+        RefreshHealthUI(immediate: true);
+        RefreshWeaponUI();
     }
 
     private void Start()
     {
-        if (playerHealth != null)
-        {
-            displayedHealth = playerHealth.startingHealth;
-            playerHealth.OnDamageTaken += OnPlayerDamageTaken;
-            playerHealth.OnRespawnEvent += OnPlayerRespawn;
-        }
+        ResolveGameplayReferences();
+        BindEvents();
+        RefreshObjectiveUI();
+        RefreshHealthUI(immediate: true);
+        RefreshWeaponUI();
+    }
 
-        // Lắng nghe sự kiện từ TVController
-        TVController.OnTVHealthChanged += OnTVHealthUpdated;
-        TVController.OnTVDestroyed += OnTVVictory;
-
-        CreateTextures();
+    private void OnDisable()
+    {
+        UnbindEvents();
     }
 
     private void OnDestroy()
     {
+        UnbindEvents();
+        if (Instance == this) Instance = null;
+    }
+
+    private void ResolveGameplayReferences()
+    {
+        if (playerHealth == null) playerHealth = FindAnyObjectByType<PlayerHealth>();
+        if (weaponSystem == null && playerHealth != null)
+        {
+            weaponSystem = playerHealth.GetComponentInChildren<WeaponSystem>(true);
+        }
+        if (weaponSystem == null) weaponSystem = FindAnyObjectByType<WeaponSystem>();
+    }
+
+    private void BindEvents()
+    {
+        if (eventsBound) return;
+        eventsBound = true;
+
+        if (playerHealth != null)
+        {
+            playerHealth.OnDamageTaken += OnPlayerDamageTaken;
+            playerHealth.OnRespawnEvent += OnPlayerRespawn;
+        }
+    }
+
+    private void UnbindEvents()
+    {
+        if (!eventsBound) return;
+        eventsBound = false;
+
         if (playerHealth != null)
         {
             playerHealth.OnDamageTaken -= OnPlayerDamageTaken;
             playerHealth.OnRespawnEvent -= OnPlayerRespawn;
         }
-
-        TVController.OnTVHealthChanged -= OnTVHealthUpdated;
-        TVController.OnTVDestroyed -= OnTVVictory;
     }
 
     private void OnPlayerDamageTaken(float damage, DamageSource source)
     {
-        // Kích hoạt chớp đỏ màn hình
-        damageFlashAlpha = Mathf.Clamp(damageFlashAlpha + 0.5f, 0f, 0.75f);
+        damageFlashAlpha = Mathf.Clamp(damageFlashAlpha + 0.55f, 0f, 0.8f);
     }
 
     private void OnPlayerRespawn()
     {
         damageFlashAlpha = 0f;
-    }
-
-    private void OnTVHealthUpdated(float current, float max)
-    {
-        tvCurrentHealth = current;
-        tvMaxHealth = max;
-        tvEngaged = true;
-    }
-
-    private void OnTVVictory()
-    {
-        isVictory = true;
-
-        // Mở khóa chuột
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
-        // Vô hiệu hóa điều khiển để không tiếp tục di chuyển/bắn
-        DisablePlayerControls();
-    }
-
-    private void DisablePlayerControls()
-    {
-        FirstPersonCharacter fp = Object.FindAnyObjectByType<FirstPersonCharacter>();
-        if (fp != null) fp.enabled = false;
-
-        foreach (var rot in Object.FindObjectsByType<MouseRotator>(FindObjectsSortMode.None))
+        if (playerHealth != null)
         {
-            if (rot != null) rot.enabled = false;
+            displayedHealth = playerHealth.maxHealth;
+            trailHealth = playerHealth.maxHealth;
         }
-
-        WeaponSystem ws = Object.FindAnyObjectByType<WeaponSystem>();
-        if (ws != null) ws.enabled = false;
+        RefreshHealthUI(immediate: true);
     }
 
     private void Update()
     {
+        if (!GameFlowManager.IsPlaying)
+        {
+            if (damageFlashGroup != null) damageFlashGroup.alpha = 0f;
+            if (lowHealthPulseGroup != null) lowHealthPulseGroup.alpha = 0f;
+            return;
+        }
+
         if (Input.GetKeyDown(toggleGuideKey))
         {
             showGuide = !showGuide;
+            ApplyGuideState();
         }
 
-        // Làm mượt thanh máu
-        if (playerHealth != null)
-        {
-            displayedHealth = Mathf.Lerp(displayedHealth, playerHealth.CurrentHealth, Time.deltaTime * 10f);
-        }
-
-        // Giảm dần hiệu ứng đỏ màn hình
-        if (damageFlashAlpha > 0f)
-        {
-            damageFlashAlpha = Mathf.MoveTowards(damageFlashAlpha, 0f, Time.deltaTime * 1.5f);
-        }
-
-        // Xử lý khi Chiến Thắng
-        if (isVictory)
-        {
-            // Luôn giữ chuột tự do để bấm nút
-            if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
-            if (!Cursor.visible) Cursor.visible = true;
-
-            // Phím tắt chơi lại: Enter hoặc R
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.R))
-            {
-                RestartGame();
-            }
-        }
+        RefreshObjectiveUI();
+        RefreshHealthUI(immediate: false);
+        RefreshWeaponUI();
+        RefreshScreenFeedback();
     }
 
-    private void CreateTextures()
-    {
-        whiteTexture = new Texture2D(1, 1);
-        whiteTexture.SetPixel(0, 0, Color.white);
-        whiteTexture.Apply();
-
-        darkBgTexture = new Texture2D(1, 1);
-        darkBgTexture.SetPixel(0, 0, new Color(0.08f, 0.08f, 0.08f, 0.85f));
-        darkBgTexture.Apply();
-    }
-
-    private void InitStyles()
-    {
-        if (stylesInitialized) return;
-
-        hpTextStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 15,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter,
-            wordWrap = false
-        };
-        hpTextStyle.normal.textColor = Color.white;
-        hpTextStyle.padding = new RectOffset(0, 0, 0, 0);
-
-        deathTitleStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 42,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter
-        };
-        deathTitleStyle.normal.textColor = new Color(0.95f, 0.2f, 0.2f, 1f);
-
-        deathSubtitleStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 20,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter
-        };
-        deathSubtitleStyle.normal.textColor = Color.white;
-
-        guideHeaderStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 13,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleLeft
-        };
-        guideHeaderStyle.normal.textColor = new Color(1f, 0.85f, 0.3f);
-
-        guideStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 12,
-            fontStyle = FontStyle.Normal,
-            alignment = TextAnchor.UpperLeft,
-            wordWrap = true
-        };
-        guideStyle.normal.textColor = new Color(0.9f, 0.9f, 0.9f);
-
-        victoryTitleStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 44,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter
-        };
-        victoryTitleStyle.normal.textColor = new Color(1f, 0.84f, 0f);
-
-        victorySubtitleStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 18,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter
-        };
-        victorySubtitleStyle.normal.textColor = Color.white;
-
-        victoryBtnStyle = new GUIStyle(GUI.skin.button)
-        {
-            fontSize = 20,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter
-        };
-        victoryBtnStyle.normal.textColor = Color.white;
-
-        tvBossTextStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 13,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleCenter,
-            wordWrap = false
-        };
-        tvBossTextStyle.normal.textColor = Color.white;
-        tvBossTextStyle.padding = new RectOffset(0, 0, 0, 0);
-
-        stylesInitialized = true;
-    }
-
-    private void OnGUI()
-    {
-        InitStyles();
-
-        // 1. Vẽ hiệu ứng chớp đỏ khi bị thương
-        DrawDamageFlash();
-
-        // 2. Vẽ thanh máu người chơi
-        DrawHealthBar();
-
-        // 3. Vẽ màn hình Chiến Thắng hoặc Màn hình Tử trận
-        if (isVictory)
-        {
-            DrawVictoryScreen();
-        }
-        else if (playerHealth != null && playerHealth.IsDead)
-        {
-            DrawDeathScreen();
-        }
-
-        // 4. Vẽ thanh máu TV Boss ở cạnh trên nếu TV đang bị bắn
-        if (tvEngaged && !isVictory)
-        {
-            DrawTVBossBar();
-        }
-
-        // 5. Vẽ bảng phím tắt hướng dẫn (chỉ khi chưa thắng)
-        if (showGuide && !isVictory)
-        {
-            DrawGuideBox();
-        }
-    }
-
-    private void DrawDamageFlash()
-    {
-        if (damageFlashAlpha > 0.01f)
-        {
-            Color oldColor = GUI.color;
-            GUI.color = new Color(0.85f, 0.1f, 0.1f, damageFlashAlpha);
-            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), whiteTexture);
-            GUI.color = oldColor;
-        }
-
-        // Cảnh báo viền đỏ nhấp nháy khi máu dưới 25%
-        if (playerHealth != null && !playerHealth.IsDead && playerHealth.CurrentHealth <= playerHealth.maxHealth * 0.25f)
-        {
-            float pulse = Mathf.PingPong(Time.time * 2.5f, 0.35f);
-            Color oldColor = GUI.color;
-            GUI.color = new Color(0.8f, 0f, 0f, pulse);
-            float borderThickness = 12f;
-            GUI.DrawTexture(new Rect(0, 0, Screen.width, borderThickness), whiteTexture);
-            GUI.DrawTexture(new Rect(0, Screen.height - borderThickness, Screen.width, borderThickness), whiteTexture);
-            GUI.DrawTexture(new Rect(0, 0, borderThickness, Screen.height), whiteTexture);
-            GUI.DrawTexture(new Rect(Screen.width - borderThickness, 0, borderThickness, Screen.height), whiteTexture);
-            GUI.color = oldColor;
-        }
-    }
-
-    private void DrawHealthBar()
+    private void RefreshHealthUI(bool immediate)
     {
         if (playerHealth == null) return;
 
         float maxHp = Mathf.Max(1f, playerHealth.maxHealth);
-        float currentHp = Mathf.Max(0f, playerHealth.CurrentHealth);
-        float hpPercent = Mathf.Clamp01(displayedHealth / maxHp);
+        float currentHp = Mathf.Clamp(playerHealth.CurrentHealth, 0f, maxHp);
 
-        float barWidth = 280f;
-        float barHeight = 30f;
-        float posX = 30f;
-        float posY = Screen.height - 60f;
-
-        // Khung nền đen
-        Color oldColor = GUI.color;
-        GUI.color = new Color(0.05f, 0.05f, 0.05f, 0.85f);
-        GUI.DrawTexture(new Rect(posX - 4, posY - 4, barWidth + 8, barHeight + 8), whiteTexture);
-
-        // Màu thanh máu tùy theo % máu
-        Color barColor = healthyColor;
-        if (hpPercent <= 0.25f)
+        if (immediate)
         {
-            barColor = criticalColor;
-        }
-        else if (hpPercent <= 0.5f)
-        {
-            barColor = warningColor;
-        }
-
-        // Thanh máu
-        GUI.color = barColor;
-        GUI.DrawTexture(new Rect(posX, posY, barWidth * hpPercent, barHeight), whiteTexture);
-        GUI.color = oldColor;
-
-        // Chữ HP (Đã fix lệch chữ)
-        string hpText = $"HP: {Mathf.CeilToInt(currentHp)} / {Mathf.CeilToInt(maxHp)}";
-        Rect labelRect = new Rect(posX, posY, barWidth, barHeight);
-
-        // Căn bóng chữ chuẩn
-        hpTextStyle.normal.textColor = Color.black;
-        GUI.Label(new Rect(labelRect.x + 1, labelRect.y + 1, labelRect.width, labelRect.height), hpText, hpTextStyle);
-
-        hpTextStyle.normal.textColor = Color.white;
-        GUI.Label(labelRect, hpText, hpTextStyle);
-    }
-
-    private void DrawTVBossBar()
-    {
-        float barW = 400f;
-        float barH = 30f;
-        float posX = (Screen.width - barW) / 2f;
-        float posY = 20f;
-
-        float hpPercent = Mathf.Clamp01(tvCurrentHealth / Mathf.Max(1f, tvMaxHealth));
-
-        // Khung nền đen
-        Color oldColor = GUI.color;
-        GUI.color = new Color(0.05f, 0.05f, 0.05f, 0.85f);
-        GUI.DrawTexture(new Rect(posX - 4, posY - 4, barW + 8, barH + 8), whiteTexture);
-
-        // Thanh máu TV (Cam rực)
-        GUI.color = new Color(0.95f, 0.35f, 0.12f, 1f);
-        GUI.DrawTexture(new Rect(posX, posY, barW * hpPercent, barH), whiteTexture);
-        GUI.color = oldColor;
-
-        // Chữ máu TV (Đã fix lệch chữ)
-        string text = $"MỤC TIÊU: TV  [ {Mathf.CeilToInt(tvCurrentHealth)} / {Mathf.CeilToInt(tvMaxHealth)} HP ]";
-        Rect labelRect = new Rect(posX, posY, barW, barH);
-
-        tvBossTextStyle.normal.textColor = Color.black;
-        GUI.Label(new Rect(labelRect.x + 1, labelRect.y + 1, labelRect.width, labelRect.height), text, tvBossTextStyle);
-
-        tvBossTextStyle.normal.textColor = Color.white;
-        GUI.Label(labelRect, text, tvBossTextStyle);
-    }
-
-    private void DrawDeathScreen()
-    {
-        Color oldColor = GUI.color;
-        GUI.color = new Color(0f, 0f, 0f, 0.75f);
-        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), whiteTexture);
-        GUI.color = oldColor;
-
-        float centerX = Screen.width / 2f;
-        float centerY = Screen.height / 2f;
-
-        // Chữ BẠN ĐÃ TỬ TRẬN
-        GUI.Label(new Rect(centerX - 300, centerY - 60, 600, 60), "BẠN ĐÃ TỬ TRẬN", deathTitleStyle);
-
-        // Hướng dẫn hồi sinh
-        GUI.Label(new Rect(centerX - 300, centerY + 20, 600, 40), "Nhấn phím [R] để Hồi Sinh", deathSubtitleStyle);
-    }
-
-    private void DrawVictoryScreen()
-    {
-        Color oldColor = GUI.color;
-        GUI.color = new Color(0.02f, 0.05f, 0.02f, 0.88f);
-        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), whiteTexture);
-        GUI.color = oldColor;
-
-        float centerX = Screen.width / 2f;
-        float centerY = Screen.height / 2f;
-
-        // Khung viền hộp chiến thắng
-        float boxW = 560f;
-        float boxH = 320f;
-        float boxX = centerX - boxW / 2;
-        float boxY = centerY - boxH / 2;
-
-        GUI.color = new Color(0.08f, 0.09f, 0.08f, 0.95f);
-        GUI.DrawTexture(new Rect(boxX, boxY, boxW, boxH), whiteTexture);
-
-        // Viền vàng hoàng kim
-        GUI.color = new Color(1f, 0.84f, 0f, 1f);
-        float border = 4f;
-        GUI.DrawTexture(new Rect(boxX, boxY, boxW, border), whiteTexture);
-        GUI.DrawTexture(new Rect(boxX, boxY + boxH - border, boxW, border), whiteTexture);
-        GUI.DrawTexture(new Rect(boxX, boxY, border, boxH), whiteTexture);
-        GUI.DrawTexture(new Rect(boxX + boxW - border, boxY, border, boxH), whiteTexture);
-        GUI.color = oldColor;
-
-        // Tiêu đề CHIẾN THẮNG
-        GUI.Label(new Rect(boxX, boxY + 30, boxW, 50), "★ CHIẾN THẮNG! ★", victoryTitleStyle);
-
-        // Phụ đề
-        GUI.Label(new Rect(boxX + 20, boxY + 100, boxW - 40, 40), "Bạn đã phá hủy thành công TV mục tiêu (200 HP)!", victorySubtitleStyle);
-
-        // Nút CHƠI LẠI
-        float btnW = 220f;
-        float btnH = 50f;
-        if (GUI.Button(new Rect(centerX - btnW / 2, boxY + 175, btnW, btnH), "CHƠI LẠI", victoryBtnStyle))
-        {
-            RestartGame();
-        }
-
-        // Gợi ý phím tắt
-        GUI.Label(new Rect(boxX, boxY + 245, boxW, 30), "(Hoặc nhấn phím [Enter] / [R] để chơi lại)", victorySubtitleStyle);
-    }
-
-    /// <summary>
-    /// Chơi lại màn chơi (Reload Scene)
-    /// </summary>
-    public void RestartGame()
-    {
-        Time.timeScale = 1f;
-        string sceneName = SceneManager.GetActiveScene().name;
-        if (!string.IsNullOrEmpty(sceneName))
-        {
-            SceneManager.LoadScene(sceneName);
+            displayedHealth = currentHp;
+            trailHealth = currentHp;
         }
         else
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            displayedHealth = Mathf.Lerp(displayedHealth, currentHp, Time.deltaTime * 12f);
+            trailHealth = currentHp < trailHealth
+                ? Mathf.MoveTowards(trailHealth, currentHp, Time.deltaTime * (maxHp * 0.38f))
+                : displayedHealth;
+        }
+
+        float pct = Mathf.Clamp01(displayedHealth / maxHp);
+        float trailPct = Mathf.Clamp01(trailHealth / maxHp);
+
+        Color barColor = pct <= 0.25f
+            ? criticalColor
+            : (pct <= 0.5f ? Color.Lerp(criticalColor, warningColor, (pct - 0.25f) / 0.25f) : Color.Lerp(warningColor, healthyColor, (pct - 0.5f) / 0.5f));
+
+        if (healthFillImage != null)
+        {
+            healthFillImage.fillAmount = pct;
+            healthFillImage.color = barColor;
+        }
+
+        if (healthTrailImage != null)
+        {
+            healthTrailImage.fillAmount = Mathf.Max(pct, trailPct);
+        }
+
+        if (healthValueText != null)
+        {
+            healthValueText.text = $"{Mathf.CeilToInt(currentHp)} / {Mathf.CeilToInt(maxHp)}";
+            healthValueText.color = pct <= 0.25f ? criticalColor : Color.white;
         }
     }
 
-    private void DrawGuideBox()
+    private void RefreshScreenFeedback()
     {
-        float width = 320f;
-        float height = 240f;
-        float posX = Screen.width - width - 20f;
-        float posY = 20f;
+        if (damageFlashAlpha > 0f)
+        {
+            damageFlashAlpha = Mathf.MoveTowards(damageFlashAlpha, 0f, Time.deltaTime * 1.6f);
+        }
 
-        // Nền đen mờ
-        Color oldColor = GUI.color;
-        GUI.color = new Color(0.05f, 0.05f, 0.05f, 0.85f);
-        GUI.DrawTexture(new Rect(posX, posY, width, height), whiteTexture);
-        GUI.color = oldColor;
+        if (damageFlashGroup != null)
+        {
+            damageFlashGroup.alpha = damageFlashAlpha;
+        }
 
-        // Tiêu đề
-        GUI.Label(new Rect(posX + 15, posY + 12, width - 30, 22), "THỬ NGHIỆM HỆ THỐNG SÁT THƯƠNG", guideHeaderStyle);
+        if (lowHealthPulseGroup != null)
+        {
+            bool critical = playerHealth != null && !playerHealth.IsDead &&
+                            playerHealth.CurrentHealth <= playerHealth.maxHealth * 0.25f;
+            lowHealthPulseGroup.alpha = critical ? (0.18f + Mathf.PingPong(Time.time * 2.4f, 0.42f)) : 0f;
+        }
+    }
 
-        string content =
-            "• Bắn TV (200 HP) : CHIẾN THẮNG (Victory)!\n" +
-            "• [H] : Mất 15 HP (Test Hurt Sound)\n" +
-            "• [J] : Hồi 25 HP (Test Heal)\n" +
-            "• [K] : Tự tử (Test Die Sound)\n" +
-            "• [R] : Hồi sinh (Sau khi chết)\n" +
-            "• [T] : Bật / Tắt trụ súng (Bullet Damage)\n" +
-            "• [E] : Kích nổ thùng bom đỏ khi lại gần\n" +
-            "• Nhảy từ độ cao > 3.5m : Sát thương rơi\n" +
-            "• [F1] : Ẩn / Hiện bảng hướng dẫn này";
+    private void RefreshWeaponUI()
+    {
+        if (weaponSystem == null) return;
 
-        GUI.Label(new Rect(posX + 15, posY + 40, width - 30, height - 50), content, guideStyle);
+        GameObject activeObj = weaponSystem.ActiveWeapon;
+        if (activeObj != lastWeaponObj)
+        {
+            lastWeaponObj = activeObj;
+            cachedWeapon = activeObj != null ? activeObj.GetComponent<Weapon>() : null;
+        }
+
+        if (activeObj == null || cachedWeapon == null)
+        {
+            if (weaponNameText != null) weaponNameText.text = "KHÔNG CÓ VŨ KHÍ";
+            if (ammoValueText != null) ammoValueText.text = "--";
+            if (ammoSubLabelText != null) ammoSubLabelText.text = "ĐẠN";
+            if (ammoFillImage != null) ammoFillImage.fillAmount = 0f;
+            return;
+        }
+
+        if (weaponNameText != null)
+        {
+            weaponNameText.text = activeObj.name.Replace("(Clone)", "").Replace('_', ' ').Trim().ToUpperInvariant();
+        }
+
+        if (cachedWeapon.IsBeam)
+        {
+            float maxHeat = Mathf.Max(0.01f, cachedWeapon.MaxBeamHeat);
+            float heatRatio = Mathf.Clamp01(cachedWeapon.BeamHeat / maxHeat);
+            if (ammoSubLabelText != null) ammoSubLabelText.text = "NHIỆT LASER";
+            if (ammoValueText != null) ammoValueText.text = $"{Mathf.RoundToInt(heatRatio * 100f)}%";
+            if (ammoFillImage != null)
+            {
+                ammoFillImage.fillAmount = heatRatio;
+                ammoFillImage.color = heatRatio > 0.75f ? criticalColor : new Color(0.22f, 0.74f, 0.97f, 1f);
+            }
+        }
+        else if (cachedWeapon.infiniteAmmo)
+        {
+            if (ammoSubLabelText != null) ammoSubLabelText.text = "ĐẠN VÔ HẠN";
+            if (ammoValueText != null) ammoValueText.text = "∞";
+            if (ammoFillImage != null)
+            {
+                ammoFillImage.fillAmount = 1f;
+                ammoFillImage.color = new Color(0.96f, 0.62f, 0.04f, 1f);
+            }
+        }
+        else
+        {
+            int cap = Mathf.Max(1, cachedWeapon.ammoCapacity);
+            int cur = Mathf.Clamp(cachedWeapon.CurrentAmmo, 0, cap);
+            float ratio = (float)cur / cap;
+            if (ammoSubLabelText != null) ammoSubLabelText.text = "BĂNG ĐẠN";
+            if (ammoValueText != null) ammoValueText.text = $"{cur} / {cap}";
+            if (ammoFillImage != null)
+            {
+                ammoFillImage.fillAmount = ratio;
+                ammoFillImage.color = ratio <= 0.25f ? criticalColor : new Color(0.96f, 0.62f, 0.04f, 1f);
+            }
+        }
+    }
+
+    private void RefreshObjectiveUI()
+    {
+        var flow = GameFlowManager.Instance;
+        var tv = TVController.Instance;
+        if (flow == null || tv == null) return;
+        if (tvBossBarContainer != null && !tvBossBarContainer.activeSelf) tvBossBarContainer.SetActive(true);
+        if (objectiveTitleText != null)
+            objectiveTitleText.text = tv.CanInteract ? "[ENTER]  GIẢI CÂU ĐỐ TRÊN TV" : "TÌM TV VÀ GIẢI CÂU ĐỐ";
+        if (tvBossFillImage != null) tvBossFillImage.fillAmount = flow.SecondsLeft / GameFlowManager.RunDuration;
+        int second = Mathf.CeilToInt(flow.SecondsLeft);
+        if (tvBossHpText != null && second != lastTimerSecond)
+        {
+            tvBossHpText.text = $"{second / 60:00}:{second % 60:00}";
+            lastTimerSecond = second;
+        }
+    }
+
+    private void ApplyGuideState()
+    {
+        if (collapsedHintBadge != null) collapsedHintBadge.SetActive(!showGuide);
+        if (expandedGuidePanel != null) expandedGuidePanel.SetActive(showGuide);
+    }
+
+    public void RestartGame()
+    {
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.RestartRun();
+            return;
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

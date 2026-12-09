@@ -3,7 +3,6 @@ using System.Collections;
 using UnityEngine;
 using FMODUnity;
 using HealthSystem;
-using Sydewa;
 
 /// <summary>
 /// Hệ thống máu của người chơi (Player Health).
@@ -36,7 +35,7 @@ public class PlayerHealth : Health
     public Transform respawnPoint;
 
     [Header("=== DEBUG / TEST HOTKEYS ===")]
-    [Tooltip("Bật các phím test nhanh: H (mất máu), J (hồi máu), K (tự sát), R (hồi sinh)")]
+    [Tooltip("Bật các phím test nhanh: H (mất máu), J (hồi máu), K (tự sát)")]
     public bool enableDebugKeys = true;
 
     // Events
@@ -48,9 +47,7 @@ public class PlayerHealth : Health
 
     // Internal references
     private AudioSource audioSource;
-    private FirstPersonCharacter fpCharacter;
-    private MouseRotator[] mouseRotators;
-    private WeaponSystem weaponSystem;
+    private readonly System.Collections.Generic.List<Behaviour> suspendedControls = new();
     private Transform cameraTransform;
 
     private Vector3 initialSpawnPosition;
@@ -68,11 +65,6 @@ public class PlayerHealth : Health
         // Ghi nhận vị trí xuất phát
         initialSpawnPosition = transform.position;
         initialSpawnRotation = transform.rotation;
-
-        // Tìm các thành phần điều khiển
-        fpCharacter = GetComponent<FirstPersonCharacter>();
-        mouseRotators = GetComponentsInChildren<MouseRotator>(true);
-        weaponSystem = GetComponentInChildren<WeaponSystem>(true);
 
         Camera cam = GetComponentInChildren<Camera>();
         if (cam != null)
@@ -98,41 +90,26 @@ public class PlayerHealth : Health
 
     private void Update()
     {
-        if (enableDebugKeys)
+        if (GameFlowManager.Instance != null)
         {
-            HandleDebugKeys();
+            if (!GameFlowManager.IsPlaying) return;
         }
-    }
-
-    private void HandleDebugKeys()
-    {
-        // [H]: Mất 15 máu (Bullet / Generic)
-        if (Input.GetKeyDown(KeyCode.H) && !dead)
+        else
         {
-            Debug.Log("[DEBUG] Phím H: Trừ 15 HP");
-            TakeDamage(15f, DamageSource.Generic);
-        }
+            if (PlayerHUD.HasWon) return;
 
-        // [J]: Hồi 25 máu
-        if (Input.GetKeyDown(KeyCode.J) && !dead)
-        {
-            Debug.Log("[DEBUG] Phím J: Hồi 25 HP");
-            Heal(25f);
+            if (dead)
+            {
+                if (Input.GetKeyDown(KeyCode.R)) Respawn();
+                return;
+            }
         }
 
-        // [K]: Tự sát
-        if (Input.GetKeyDown(KeyCode.K) && !dead)
-        {
-            Debug.Log("[DEBUG] Phím K: Tự sát");
-            TakeDamage(currentHealth, DamageSource.Generic);
-        }
-
-        // [R]: Hồi sinh khi đã chết
-        if (Input.GetKeyDown(KeyCode.R) && dead)
-        {
-            Debug.Log("[DEBUG] Phím R: Hồi sinh");
-            Respawn();
-        }
+        if (dead) return;
+        if (!enableDebugKeys) return;
+        if (Input.GetKeyDown(KeyCode.H)) TakeDamage(15f);
+        if (Input.GetKeyDown(KeyCode.J)) Heal(25f);
+        if (Input.GetKeyDown(KeyCode.K)) TakeDamage(currentHealth);
     }
 
     /// <summary>
@@ -155,10 +132,9 @@ public class PlayerHealth : Health
     /// </summary>
     public void TakeDamage(float damage, DamageSource source = DamageSource.Generic)
     {
-        if (dead || damage <= 0) return;
+        if (dead || PlayerHUD.HasWon || !GameFlowManager.IsPlaying || damage <= 0) return;
 
-        currentHealth -= damage;
-        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        currentHealth = Mathf.Clamp(currentHealth - damage, 0f, maxHealth);
 
         Debug.Log($"[PlayerHealth] Người chơi nhận {damage:F1} sát thương từ [{source}]. Còn lại: {currentHealth:F1}/{maxHealth:F1} HP");
 
@@ -184,8 +160,7 @@ public class PlayerHealth : Health
     {
         if (dead || amount <= 0) return;
 
-        currentHealth += amount;
-        if (currentHealth > maxHealth) currentHealth = maxHealth;
+        currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
 
         Debug.Log($"[PlayerHealth] Hồi {amount:F1} máu. Máu hiện tại: {currentHealth:F1}/{maxHealth:F1} HP");
 
@@ -200,6 +175,10 @@ public class PlayerHealth : Health
     public override void Die()
     {
         if (dead) return;
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.NotifyPlayerDied();
+        }
         dead = true;
 
         Debug.Log("[PlayerHealth] Người chơi ĐÃ TỬ TRẬN!");
@@ -208,17 +187,14 @@ public class PlayerHealth : Health
         PlayDieSound();
         AudioSnapshotController.Instance?.UpdatePlayerHealth(currentHealth, maxHealth, true);
 
-        // Vô hiệu hóa điều khiển người chơi
-        if (fpCharacter != null) fpCharacter.enabled = false;
-        foreach (var rot in mouseRotators)
+        if (GameFlowManager.Instance == null)
         {
-            if (rot != null) rot.enabled = false;
+            SuspendControls();
         }
-        if (weaponSystem != null) weaponSystem.enabled = false;
 
         // Dừng quán tính Rigidbody
         Rigidbody rb = GetComponent<Rigidbody>();
-        if (rb != null)
+        if (rb != null && !rb.isKinematic)
         {
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
@@ -238,7 +214,22 @@ public class PlayerHealth : Health
         // Tắt nhạc nền BGM khi chết
         if (stopBGMOnDeath)
         {
-            HandleDeathBGM();
+            AudioManager.GetOrCreate().SetPlayerDead(true);
+        }
+    }
+
+    public void SuspendControls()
+    {
+        // Chỉ khôi phục các script đang bật trước khi chết.
+        foreach (var control in GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (control == null || !control.enabled) continue;
+            if (control is FirstPersonCharacter || control is MouseRotator || control is WeaponSystem ||
+                control is Weapon || control is TVRemote || control is FirstPersonHeadBob)
+            {
+                suspendedControls.Add(control);
+                control.enabled = false;
+            }
         }
     }
 
@@ -270,7 +261,7 @@ public class PlayerHealth : Health
     /// </summary>
     public void Respawn()
     {
-        if (!dead) return;
+        if (!dead || PlayerHUD.HasWon) return;
 
         if (deathCameraCoroutine != null)
         {
@@ -285,8 +276,15 @@ public class PlayerHealth : Health
         // Khôi phục vị trí
         Vector3 spawnPos = (respawnPoint != null) ? respawnPoint.position : initialSpawnPosition;
         Quaternion spawnRot = (respawnPoint != null) ? respawnPoint.rotation : initialSpawnRotation;
-        transform.position = spawnPos;
-        transform.rotation = spawnRot;
+        var body = GetComponent<Rigidbody>();
+        if (body != null && !body.isKinematic)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.position = spawnPos;
+            body.rotation = spawnRot;
+        }
+        transform.SetPositionAndRotation(spawnPos, spawnRot);
 
         // Khôi phục camera
         if (cameraTransform != null)
@@ -295,89 +293,36 @@ public class PlayerHealth : Health
             cameraTransform.localRotation = cameraInitialLocalRot;
         }
 
-        // Khôi phục các script điều khiển
-        if (fpCharacter != null) fpCharacter.enabled = true;
-        foreach (var rot in mouseRotators)
+        if (GameFlowManager.Instance != null)
         {
-            if (rot != null) rot.enabled = true;
+            suspendedControls.Clear();
+            GameFlowManager.Instance.NotifyPlayerRespawned();
         }
-        if (weaponSystem != null) weaponSystem.enabled = true;
+        else
+        {
+            foreach (var control in suspendedControls)
+            {
+                if (control != null) control.enabled = true;
+            }
+            suspendedControls.Clear();
 
-        // Khóa lại con trỏ chuột
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+            // Khóa lại con trỏ chuột
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
 
         Debug.Log("[PlayerHealth] Người chơi đã HỒI SINH!");
 
         // Bật lại nhạc nền BGM & cập nhật FMOD Health khi hồi sinh
         if (stopBGMOnDeath)
         {
-            HandleRespawnBGM();
+            AudioManager.GetOrCreate().SetPlayerDead(false);
         }
 
         AudioSnapshotController.Instance?.UpdatePlayerHealth(currentHealth, maxHealth, dead);
         OnRespawnEvent?.Invoke();
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
-
-    private void HandleDeathBGM()
-    {
-        if (AudioManager.Instance != null)
-        {
-            AudioManager.Instance.SetPlayerDead(true);
-            return;
-        }
-
-        if (MenuAudioManager.Instance != null)
-        {
-            MenuAudioManager.Instance.OnPlayerDied();
-            return;
-        }
-
-        // Dự phòng nếu Scene chưa gắn AudioManager / MenuAudioManager
-        FMOD.Studio.Bus bgmBus = RuntimeManager.GetBus("bus:/BGM");
-        bgmBus.setMute(true);
-        bgmBus.setPaused(true);
-        bgmBus.setVolume(0f);
-
-        LightingManager lm = UnityEngine.Object.FindAnyObjectByType<LightingManager>();
-        if (lm != null) lm.SetBGMPaused(true);
-    }
-
-    private void HandleRespawnBGM()
-    {
-        if (AudioManager.Instance != null)
-        {
-            AudioManager.Instance.SetPlayerDead(false);
-            return;
-        }
-
-        if (MenuAudioManager.Instance != null)
-        {
-            MenuAudioManager.Instance.OnPlayerRespawned();
-            return;
-        }
-
-        // Dự phòng nếu Scene chưa gắn AudioManager / MenuAudioManager
-        float savedVol = PlayerPrefs.GetFloat("Setting_BGM_Volume", 0.25f);
-        bool isMuted = PlayerPrefs.GetInt("Setting_BGM_Mute", 0) == 1;
-
-        FMOD.Studio.Bus bgmBus = RuntimeManager.GetBus("bus:/BGM");
-        bgmBus.setMute(isMuted);
-        bgmBus.setPaused(isMuted);
-        bgmBus.setVolume(isMuted ? 0f : savedVol);
-
-        LightingManager lm = UnityEngine.Object.FindAnyObjectByType<LightingManager>();
-        if (lm != null)
-        {
-            lm.SetBGMPaused(isMuted);
-            lm.SetBGMVolume(isMuted ? 0f : savedVol);
-        }
-    }
-
-    // ==========================================
-    // ÂM THANH FMOD / FALLBACK (Ưu tiên FMOD -> dự phòng AudioClip Unity)
-    // ==========================================
 
     private void PlayHurtSound()
     {

@@ -1,81 +1,194 @@
-
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
+/// <summary>
+/// Hiệu ứng tương tác hiện đại cho nút UI: Hover phóng nhẹ + đổi màu + nhấn lún + âm thanh Hover/Click.
+/// Dùng unscaledDeltaTime để chạy mượt cả khi game đang Pause (Time.timeScale == 0).
+/// </summary>
 public class MenuButtonEffect : MonoBehaviour,
-    IPointerEnterHandler, IPointerExitHandler
+    IPointerEnterHandler, IPointerExitHandler,
+    IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
 {
-    [Header("Hover Effect")]
-    public float hoverScale = 1.1f;
-    public float bounceScale = 1.16f;
-    public float animationSpeed = 15f;
+    [Header("Scale Effect")]
+    public float hoverScale = 1.04f;
+    public float bounceScale = 1.07f;
+    public float pressScale = 0.96f;
+    public float animationSpeed = 18f;
 
-    [Header("Hover Sound")]
+    [Header("Color Accent (Tùy chọn)")]
+    public Graphic targetGraphic;
+    public bool useColorTint = false;
+    public Color normalColor = Color.white;
+    public Color hoverColor = new Color(1f, 0.72f, 0.2f, 1f);
+    public Color pressColor = new Color(0.85f, 0.55f, 0.1f, 1f);
+
+    [Header("UI Audio")]
     public AudioSource audioSource;
     public AudioClip hoverSound;
+    public AudioClip clickSound;
+    [Range(0f, 1f)] public float hoverVolume = 0.65f;
+    [Range(0f, 1f)] public float clickVolume = 0.85f;
 
     private RectTransform rectTransform;
     private Vector3 originalScale;
     private Coroutine animationCoroutine;
+    private bool isPointerInside;
 
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        originalScale = rectTransform.localScale;
+        if (rectTransform != null)
+        {
+            originalScale = rectTransform.localScale;
+        }
+
+        if (targetGraphic == null)
+        {
+            targetGraphic = GetComponent<Graphic>();
+        }
+    }
+
+    private void OnEnable()
+    {
+        isPointerInside = false;
+        if (rectTransform != null)
+        {
+            rectTransform.localScale = originalScale;
+        }
+        if (useColorTint && targetGraphic != null)
+        {
+            targetGraphic.color = normalColor;
+        }
+    }
+
+    private void OnDisable()
+    {
+        isPointerInside = false;
+        if (animationCoroutine != null)
+        {
+            StopCoroutine(animationCoroutine);
+            animationCoroutine = null;
+        }
+        if (rectTransform != null)
+        {
+            rectTransform.localScale = originalScale;
+        }
+        if (useColorTint && targetGraphic != null)
+        {
+            targetGraphic.color = normalColor;
+        }
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (animationCoroutine != null)
-            StopCoroutine(animationCoroutine);
-
-        animationCoroutine = StartCoroutine(
-            BounceAnimation()
-        );
-
-        if (audioSource != null && hoverSound != null)
-        {
-            audioSource.PlayOneShot(hoverSound);
-        }
+        isPointerInside = true;
+        StartScaleAnimation(BounceAnimation());
+        ApplyColor(hoverColor);
+        PlaySound(hoverSound, hoverVolume);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (animationCoroutine != null)
-            StopCoroutine(animationCoroutine);
+        isPointerInside = false;
+        StartScaleAnimation(ScaleTo(originalScale));
+        ApplyColor(normalColor);
+    }
 
-        animationCoroutine = StartCoroutine(
-            ScaleTo(originalScale)
-        );
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        StartScaleAnimation(ScaleTo(originalScale * pressScale));
+        ApplyColor(pressColor);
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        Vector3 target = isPointerInside ? originalScale * hoverScale : originalScale;
+        StartScaleAnimation(ScaleTo(target));
+        ApplyColor(isPointerInside ? hoverColor : normalColor);
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        PlaySound(clickSound, clickVolume);
+    }
+
+    private void ApplyColor(Color target)
+    {
+        if (useColorTint && targetGraphic != null)
+        {
+            targetGraphic.color = target;
+        }
+    }
+
+    private void PlaySound(AudioClip clip, float volume)
+    {
+        if (clip == null) return;
+        EnsureAudioSource();
+        if (audioSource != null)
+        {
+            float sfxScale = 1f;
+            if (AudioManager.Instance != null)
+            {
+                sfxScale = AudioManager.Instance.IsSfxMuted ? 0f : AudioManager.Instance.CurrentSfxVolume;
+            }
+            if (sfxScale <= 0.001f) return;
+            audioSource.PlayOneShot(clip, volume * sfxScale);
+        }
+    }
+
+    private void EnsureAudioSource()
+    {
+        if (audioSource != null)
+        {
+            audioSource.ignoreListenerPause = true;
+            return;
+        }
+
+        var canvas = GetComponentInParent<Canvas>();
+        if (canvas != null)
+        {
+            audioSource = canvas.GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                audioSource = canvas.gameObject.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+                audioSource.spatialBlend = 0f;
+            }
+            audioSource.ignoreListenerPause = true;
+        }
+    }
+
+    private void StartScaleAnimation(IEnumerator routine)
+    {
+        if (!gameObject.activeInHierarchy || rectTransform == null) return;
+        if (animationCoroutine != null) StopCoroutine(animationCoroutine);
+        animationCoroutine = StartCoroutine(routine);
     }
 
     private IEnumerator BounceAnimation()
     {
-        Vector3 bigScale = originalScale * bounceScale;
-        Vector3 targetScale = originalScale * hoverScale;
-
-        yield return ScaleTo(bigScale);
-        yield return ScaleTo(targetScale);
-
+        yield return ScaleTo(originalScale * bounceScale);
+        yield return ScaleTo(originalScale * hoverScale);
         animationCoroutine = null;
     }
 
     private IEnumerator ScaleTo(Vector3 target)
     {
-        while (Vector3.Distance(
-            rectTransform.localScale, target) > 0.001f)
+        while (rectTransform != null && animationSpeed > 0f && Vector3.Distance(rectTransform.localScale, target) > 0.001f)
         {
             rectTransform.localScale = Vector3.Lerp(
                 rectTransform.localScale,
                 target,
                 Time.unscaledDeltaTime * animationSpeed
             );
-
             yield return null;
         }
 
-        rectTransform.localScale = target;
-        animationCoroutine = null;
+        if (rectTransform != null)
+        {
+            rectTransform.localScale = target;
+        }
     }
 }

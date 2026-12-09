@@ -7,17 +7,11 @@ public class TVController : MonoBehaviour
 {
     public static TVController Instance { get; private set; }
 
-    // Sự kiện máu TV và sự kiện Chiến Thắng
-    public static event System.Action<float, float> OnTVHealthChanged; // currentHealth, maxHealth
-    public static event System.Action OnTVDestroyed;                    // Kích hoạt khi TV hết máu (0 HP)
+    [Header("Mục tiêu TV")]
+    [SerializeField, Min(0.1f)] private float interactDistance = 4f;
+    public bool CanInteract => playerTransform != null &&
+        (playerTransform.position - transform.position).sqrMagnitude <= interactDistance * interactDistance;
 
-    [Header("=== MÁU & CHIẾN THẮNG (TV TARGET) ===")]
-    [Tooltip("Máu tối đa của TV (mặc định 200 HP)")]
-    public float maxHealth = 200f;
-    public float currentHealth = 200f;
-    public bool isDestroyed = false;
-
-    [Tooltip("Prefab hiệu ứng vụ nổ khi phá hủy TV (tự động tìm Explosion nếu để trống)")]
     public GameObject destroyExplosionPrefab;
 
     [Header("FMOD Settings")]
@@ -39,23 +33,17 @@ public class TVController : MonoBehaviour
     private float currentVolume = 1f;
     private bool isTVOn = false;
     private Coroutine switchRoutine;
-    private Coroutine flashRoutine;
 
     // Biến dùng để làm mượt âm thanh
-    private float targetFilter = 0f;
     private float currentFilter = 0f;
 
-    // Lưu trữ vật liệu để nhấp nháy đỏ khi bị bắn
-    private Renderer[] tvRenderers;
-    private Color[] originalColors;
+    private AudioSource tickSource;
+    private AudioClip tickClip;
+    private float nextTickAt = 5f;
 
     void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        currentHealth = maxHealth;
+        Instance = this;
     }
 
     void Start()
@@ -68,28 +56,16 @@ public class TVController : MonoBehaviour
             else if (Camera.main != null) playerTransform = Camera.main.transform;
         }
 
-        // 2. Đảm bảo TV có Collider để đạn từ vũ khí (Easy Weapons) có thể bắn trúng
         EnsureColliderExists();
+        tickSource = gameObject.AddComponent<AudioSource>();
+        tickSource.playOnAwake = false;
+        tickSource.spatialBlend = 1f;
+        tickSource.rolloffMode = AudioRolloffMode.Linear;
+        tickSource.minDistance = 2f;
+        tickSource.maxDistance = 100f;
+        tickSource.dopplerLevel = 0f;
+        tickClip = CreateTickClip();
 
-        // 3. Lưu màu sắc ban đầu của TV để nhấp nháy đỏ khi trúng đạn
-        tvRenderers = GetComponentsInChildren<Renderer>();
-        if (tvRenderers != null && tvRenderers.Length > 0)
-        {
-            originalColors = new Color[tvRenderers.Length];
-            for (int i = 0; i < tvRenderers.Length; i++)
-            {
-                if (tvRenderers[i].material != null && tvRenderers[i].material.HasProperty("_Color"))
-                {
-                    originalColors[i] = tvRenderers[i].material.color;
-                }
-                else if (tvRenderers[i].material != null && tvRenderers[i].material.HasProperty("_BaseColor"))
-                {
-                    originalColors[i] = tvRenderers[i].material.GetColor("_BaseColor");
-                }
-            }
-        }
-
-        // 4. Khởi tạo âm thanh FMOD 3D gắn chặt vào vị trí chiếc TV
         if (!tvEvent.IsNull)
         {
             tvInstance = RuntimeManager.CreateInstance(tvEvent);
@@ -100,31 +76,29 @@ public class TVController : MonoBehaviour
 
     private void EnsureColliderExists()
     {
-        Collider col = GetComponentInChildren<Collider>();
-        if (col == null)
+        if (GetComponentInChildren<Collider>() != null) return;
+        var renderer = GetComponentInChildren<Renderer>();
+        if (renderer == null)
         {
-            BoxCollider bc = gameObject.AddComponent<BoxCollider>();
-            Renderer rend = GetComponentInChildren<Renderer>();
-            if (rend != null)
-            {
-                bc.center = transform.InverseTransformPoint(rend.bounds.center);
-                bc.size = transform.InverseTransformVector(rend.bounds.size);
-            }
-            else
-            {
-                bc.size = new Vector3(1.5f, 1.0f, 0.3f);
-            }
+            gameObject.AddComponent<BoxCollider>().size = new Vector3(1.5f, 1f, 0.3f);
+            return;
         }
+
+        var collider = renderer.gameObject.AddComponent<BoxCollider>();
+        collider.center = renderer.localBounds.center;
+        collider.size = renderer.localBounds.size;
     }
 
     void Update()
     {
-        if (isDestroyed) return;
-
-        // Công nghệ 1 - 3D Positional Audio: Cập nhật tọa độ 3D của TV cho FMOD mỗi khung hình
-        if (tvInstance.isValid())
+        var flow = GameFlowManager.Instance;
+        if (flow != null && flow.IsRunActive && flow.RunElapsedTime >= nextTickAt)
         {
-            tvInstance.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
+            var audio = AudioManager.Instance;
+            float volume = audio == null ? 1f : (audio.IsSfxMuted ? 0f : audio.CurrentSfxVolume);
+            tickSource.PlayOneShot(tickClip, volume);
+            float interval = Mathf.Lerp(1f, 5f, Mathf.InverseLerp(15f, GameFlowManager.RunDuration, flow.SecondsLeft));
+            nextTickAt = flow.RunElapsedTime + interval;
         }
 
         // Công nghệ 3 - Audio Occlusion: Chỉ bắn tia kiểm tra vật cản khi TV đang bật
@@ -134,113 +108,29 @@ public class TVController : MonoBehaviour
         }
     }
 
-    // ==========================================
-    // XỬ LÝ NHẬN SÁT THƯƠNG TỪ SÚNG (EASY WEAPONS)
-    // ==========================================
-
-    /// <summary>
-    /// Nhận gọi từ Easy Weapons (Raycast, Projectile, Explosion) qua SendMessageUpwards("ChangeHealth", -damage)
-    /// </summary>
-    public void ChangeHealth(float amount)
+    // Two short pulses make the timer distinguishable from TV channels and footsteps.
+    private static AudioClip CreateTickClip()
     {
-        if (isDestroyed) return;
-
-        // amount là số âm khi chịu sát thương
-        currentHealth += amount;
-        currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
-
-        Debug.Log($"[TVController] TV trúng đạn! Lượng máu còn: {currentHealth:F0}/{maxHealth:F0} HP");
-        OnTVHealthChanged?.Invoke(currentHealth, maxHealth);
-
-        // Hiệu ứng chớp đỏ khi trúng đạn
-        if (gameObject.activeInHierarchy)
+        const int rate = 24000;
+        const int pulseSpacing = 2400;
+        var samples = new float[pulseSpacing * 2];
+        for (int i = 0; i < samples.Length; i++)
         {
-            if (flashRoutine != null) StopCoroutine(flashRoutine);
-            flashRoutine = StartCoroutine(FlashDamageVisual());
+            float t = (i % pulseSpacing) / (float)rate;
+            float envelope = Mathf.Min(t * 800f, 1f) * Mathf.Exp(-85f * t);
+            samples[i] = 0.7f * envelope * Mathf.Sin(2f * Mathf.PI * 1450f * t);
         }
-
-        // Kiểm tra điều kiện tử trận -> Chiến thắng
-        if (currentHealth <= 0f)
-        {
-            DestroyTV();
-        }
+        var clip = AudioClip.Create("TV timer", samples.Length, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
-    private IEnumerator FlashDamageVisual()
+    public void Explode()
     {
-        if (tvRenderers == null) yield break;
-
-        // Đổi màu đỏ
-        for (int i = 0; i < tvRenderers.Length; i++)
-        {
-            if (tvRenderers[i] != null && tvRenderers[i].material != null)
-            {
-                if (tvRenderers[i].material.HasProperty("_Color"))
-                    tvRenderers[i].material.color = Color.red;
-                else if (tvRenderers[i].material.HasProperty("_BaseColor"))
-                    tvRenderers[i].material.SetColor("_BaseColor", Color.red);
-            }
-        }
-
-        yield return new WaitForSeconds(0.08f);
-
-        // Khôi phục màu gốc
-        for (int i = 0; i < tvRenderers.Length; i++)
-        {
-            if (tvRenderers[i] != null && tvRenderers[i].material != null && originalColors != null && i < originalColors.Length)
-            {
-                if (tvRenderers[i].material.HasProperty("_Color"))
-                    tvRenderers[i].material.color = originalColors[i];
-                else if (tvRenderers[i].material.HasProperty("_BaseColor"))
-                    tvRenderers[i].material.SetColor("_BaseColor", originalColors[i]);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Kích hoạt khi TV hết máu: nổ tung, tắt tiếng và kích hoạt Victory Screen
-    /// </summary>
-    private void DestroyTV()
-    {
-        if (isDestroyed) return;
-        isDestroyed = true;
-
-        Debug.Log("[TVController] TV ĐÃ BỊ PHÁ HỦY HOÀN TOÀN (0/200 HP)! KÍCH HOẠT CHIẾN THẮNG (VICTORY)!");
-
-        // 1. Tắt âm thanh FMOD của TV
-        if (tvInstance.isValid())
-        {
-            tvInstance.stop(FMOD.Studio.STOP_MODE.IMMEDIATE);
-            tvInstance.release();
-        }
-        isTVOn = false;
-
-        // 2. Sinh hiệu ứng nổ
         if (destroyExplosionPrefab != null)
-        {
             Instantiate(destroyExplosionPrefab, transform.position, transform.rotation);
-        }
-        else
-        {
-            // Dự phòng: Tìm prefab vụ nổ có sẵn trong Easy Weapons
-            Explosion defaultExp = Object.FindAnyObjectByType<Explosion>();
-            if (defaultExp != null)
-            {
-                Instantiate(defaultExp.gameObject, transform.position, Quaternion.identity);
-            }
-        }
-
-        // 3. Tác động lực đẩy văng nếu có Rigidbody
-        Rigidbody rb = GetComponent<Rigidbody>();
-        if (rb != null)
-        {
-            rb.isKinematic = false;
-            rb.AddForce(Vector3.up * 4f + UnityEngine.Random.insideUnitSphere * 3f, ForceMode.Impulse);
-            rb.AddTorque(UnityEngine.Random.insideUnitSphere * 10f, ForceMode.Impulse);
-        }
-
-        // 4. Phát sự kiện Chiến Thắng cho UI HUD
-        OnTVDestroyed?.Invoke();
+        if (tvInstance.isValid()) tvInstance.stop(FMOD.Studio.STOP_MODE.IMMEDIATE);
+        gameObject.SetActive(false);
     }
 
     // ==========================================
@@ -254,7 +144,7 @@ public class TVController : MonoBehaviour
     /// </summary>
     private void CheckOcclusion()
     {
-        targetFilter = Physics.Linecast(transform.position, playerTransform.position, obstacleLayer) ? 1f : 0f;
+        float targetFilter = Physics.Linecast(transform.position, playerTransform.position, obstacleLayer) ? 1f : 0f;
 
         if (Mathf.Abs(currentFilter - targetFilter) > 0.01f)
         {
@@ -265,7 +155,7 @@ public class TVController : MonoBehaviour
 
     public void NextChannel()
     {
-        if (!isTVOn || isDestroyed) return;
+        if (!isTVOn) return;
         currentChannelIndex++;
         if (currentChannelIndex > maxChannelIndex) currentChannelIndex = 0;
 
@@ -275,7 +165,6 @@ public class TVController : MonoBehaviour
 
     public void TogglePower()
     {
-        if (isDestroyed) return;
         isTVOn = !isTVOn;
         if (switchRoutine != null) StopCoroutine(switchRoutine);
 
@@ -292,7 +181,7 @@ public class TVController : MonoBehaviour
 
     public void ChangeVolume(float amount)
     {
-        if (!isTVOn || isDestroyed) return;
+        if (!isTVOn) return;
         currentVolume = Mathf.Clamp(currentVolume + amount, 0f, 1f);
         if (tvInstance.isValid()) tvInstance.setParameterByName("Volume", currentVolume);
     }
@@ -309,13 +198,15 @@ public class TVController : MonoBehaviour
     /// </summary>
     private void UpdateTVState(int targetIndex)
     {
-        if (isDestroyed || !tvInstance.isValid()) return;
+        if (!tvInstance.isValid()) return;
         tvInstance.setParameterByName("Chanel", targetIndex);
         tvInstance.setParameterByName("Volume", currentVolume);
     }
 
     void OnDestroy()
     {
+        if (Instance == this) Instance = null;
+        if (tickClip != null) Destroy(tickClip);
         if (tvInstance.isValid())
         {
             tvInstance.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT);

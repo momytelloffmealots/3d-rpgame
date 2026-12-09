@@ -1,56 +1,44 @@
+using FMODUnity;
 using UnityEngine;
-using FMODUnity; // Nhớ phải có dòng này để dùng FMOD
 
 public class TVRemote : MonoBehaviour
 {
-    [Header("Remote Settings")]
-    public float interactDistance = 10f; // Tầm bắn laze
+    public float interactDistance = 10f;
+    public EventReference clickSoundEvent;
 
-    [Header("FMOD Audio")]
-    [Tooltip("Kéo Event âm thanh bấm nút điều khiển vào đây")]
-    public EventReference clickSoundEvent; // Biến chứa âm thanh bấm nút
+    private enum Command { Channel, Power, VolumeUp, VolumeDown }
 
-    void Update()
+    private void Update()
     {
-        // Các phím bấm giữ nguyên
-        if (Input.GetKeyDown(KeyCode.F)) UseRemote("channel");
-        if (Input.GetKeyDown(KeyCode.X)) UseRemote("power");
-        if (Input.GetKeyDown(KeyCode.Period)) UseRemote("volume", 0.1f);
-        if (Input.GetKeyDown(KeyCode.Comma)) UseRemote("volume", -0.1f);
+        if (!GameFlowManager.IsPlaying) return;
+
+        if (Input.GetKeyDown(KeyCode.F)) UseRemote(Command.Channel);
+        if (Input.GetKeyDown(KeyCode.X)) UseRemote(Command.Power);
+        if (Input.GetKeyDown(KeyCode.Period)) UseRemote(Command.VolumeUp);
+        if (Input.GetKeyDown(KeyCode.Comma)) UseRemote(Command.VolumeDown);
     }
 
-    private void UseRemote(string action, float amount = 0f)
+    private void UseRemote(Command command)
     {
-        // 1. PlayOneShot: Phát âm thanh bấm nút 1 lần tại vị trí chiếc điều khiển trong không gian 3D
-        if (!clickSoundEvent.IsNull)
+        if (!clickSoundEvent.IsNull) RuntimeManager.PlayOneShot(clickSoundEvent, transform.position);
+        var camera = Camera.main;
+        if (camera == null) return;
+
+        var aim = camera.transform;
+        if (!Physics.Raycast(aim.position, aim.forward, out var hit, interactDistance)) return;
+        var tv = hit.collider.GetComponentInParent<TVController>();
+        if (tv == null)
         {
-            RuntimeManager.PlayOneShot(clickSoundEvent, transform.position);
+            if (command == Command.Power) hit.collider.GetComponentInParent<RollingDoor>()?.ToggleDoor();
+            return;
         }
 
-        // 2. Bắn tia Raycast từ tâm Camera để điều khiển TV hoặc Cửa cuốn
-        if (Camera.main == null) return;
-        Ray ray = new Ray(Camera.main.transform.position, Camera.main.transform.forward);
-        Debug.DrawRay(ray.origin, ray.direction * interactDistance, Color.red, 2f);
-
-        if (Physics.Raycast(ray, out RaycastHit hit, interactDistance))
+        switch (command)
         {
-            TVController tv = hit.collider.GetComponent<TVController>();
-            RollingDoor door = hit.collider.GetComponent<RollingDoor>();
-
-            if (tv != null)
-            {
-                switch (action)
-                {
-                    case "channel": tv.NextChannel(); break;
-                    case "power": tv.TogglePower(); break;
-                    case "volume": tv.ChangeVolume(amount); break;
-                }
-            }
-            else if (door != null && action == "power")
-            {
-                Debug.Log("🚪 Đã bắn trúng Cửa cuốn! Đang cuộn cửa...");
-                door.ToggleDoor();
-            }
+            case Command.Channel: tv.NextChannel(); break;
+            case Command.Power: tv.TogglePower(); break;
+            case Command.VolumeUp: tv.ChangeVolume(0.1f); break;
+            case Command.VolumeDown: tv.ChangeVolume(-0.1f); break;
         }
     }
 }
