@@ -10,6 +10,10 @@ public class FirstPersonCharacter : MonoBehaviour
 	[SerializeField] private AdvancedSettings advanced = new AdvancedSettings();        // The container for the advanced settings
 	[SerializeField] private bool lockCursor = true;
 
+	[Header("Sprint (CapsLock)")]
+	public KeyCode sprintToggleKey = KeyCode.CapsLock;
+	public float sprintSpeedMultiplier = 1.65f;
+
 	[Header("Ground & Jump Stability")]
 	[SerializeField] private float maxSlopeAngle = 55f;
 	[SerializeField] private float groundCheckTolerance = 0.10f;
@@ -32,6 +36,8 @@ public class FirstPersonCharacter : MonoBehaviour
 	private PhysicsMaterial runtimeHighFriction;
 
 	public bool grounded { get; private set; }
+	public bool IsSprinting { get; private set; }
+	public float CurrentHorizontalSpeed { get; private set; }
 	private Vector3 groundNormal = Vector3.up;
 	private Vector2 input;
 
@@ -83,6 +89,8 @@ public class FirstPersonCharacter : MonoBehaviour
 	{
 		wallNormals.Clear();
 		jumpBufferTimer = 0f;
+		IsSprinting = false;
+		CurrentHorizontalSpeed = 0f;
 
 		if (GameFlowManager.Instance == null)
 		{
@@ -130,6 +138,11 @@ public class FirstPersonCharacter : MonoBehaviour
 	{
 		if (GameFlowManager.IsPlaying)
 		{
+			if (Input.GetKeyDown(sprintToggleKey))
+			{
+				IsSprinting = !IsSprinting;
+			}
+
 			if (Input.GetButtonDown("Jump"))
 			{
 				jumpBufferTimer = jumpBufferTime;
@@ -195,7 +208,8 @@ public class FirstPersonCharacter : MonoBehaviour
 		input = new Vector2(h, v);
 		if (input.sqrMagnitude > 1f) input.Normalize();
 
-		Vector3 desiredMove = transform.forward * input.y * runSpeed + transform.right * input.x * strafeSpeed;
+		float speedMult = IsSprinting ? sprintSpeedMultiplier : 1f;
+		Vector3 desiredMove = transform.forward * input.y * (runSpeed * speedMult) + transform.right * input.x * (strafeSpeed * speedMult);
 
 		// 3. Tránh đâm kẹt vào tường / góc vuông khi di chuyển hoặc đang nhảy trên không
 		if (wallNormals.Count > 0 && desiredMove.sqrMagnitude > 0.0001f)
@@ -239,6 +253,7 @@ public class FirstPersonCharacter : MonoBehaviour
 		}
 
 		rb.linearVelocity = finalVelocity;
+		CurrentHorizontalSpeed = new Vector2(finalVelocity.x, finalVelocity.z).magnitude;
 
 		// 6. Chuyển PhysicsMaterial: 0 ma sát khi di chuyển/trên không để không dính tường, ma sát cao khi đứng yên trên dốc
 		if (desiredMove.sqrMagnitude > 0.001f || !grounded)

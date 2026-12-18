@@ -69,9 +69,12 @@ public class PlayerFallDamage : MonoBehaviour
         wasInAir = false;
         float distance = highestY - height;
         if (distance >= fatalFallDistance)
-            playerHealth.TakeDamage(playerHealth.maxHealth, DamageSource.Fall);
+            playerHealth.TakeDamage(playerHealth.maxHealth, DamageSource.Fall, 1f);
         else if (distance > minDamageFallDistance)
-            playerHealth.TakeDamage((distance - minDamageFallDistance) * damagePerMeter, DamageSource.Fall);
+        {
+            float fallIntensity = Mathf.Clamp01(Mathf.InverseLerp(minDamageFallDistance, fatalFallDistance, distance));
+            playerHealth.TakeDamage((distance - minDamageFallDistance) * damagePerMeter, DamageSource.Fall, fallIntensity);
+        }
     }
 
     private bool CheckIsGrounded()

@@ -116,8 +116,15 @@ public class ExplosiveBarrel : MonoBehaviour
             var position = target != null ? target.transform.position : collider.transform.position;
             float distance = Vector3.Distance(transform.position, position);
             float damage = explosionDamage * (1f - Mathf.Clamp01(distance / explosionRadius));
-            if (target != null) target.TakeDamage(damage, DamageSource.Explosion);
-            else collider.SendMessageUpwards("ChangeHealth", -damage, SendMessageOptions.DontRequireReceiver);
+            if (target != null)
+            {
+                float intensity = Mathf.Clamp01(damage / Mathf.Max(1f, target.maxHealth));
+                target.TakeDamage(damage, DamageSource.Explosion, intensity);
+            }
+            else
+            {
+                collider.SendMessageUpwards("ChangeHealth", -damage, SendMessageOptions.DontRequireReceiver);
+            }
         }
     }
 

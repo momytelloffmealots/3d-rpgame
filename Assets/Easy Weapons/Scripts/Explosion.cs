@@ -6,6 +6,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using HealthSystem;
 
 public class Explosion : MonoBehaviour
 {
@@ -30,8 +31,18 @@ public class Explosion : MonoBehaviour
 				float distance = Vector3.Distance(transform.position, targetPosition);
 				float damageAmount = damage / Mathf.Max(0.01f, distance);
 
-				if (health == null || hitHealth.Add(health))
+				if (health is PlayerHealth playerHealth)
+				{
+					if (hitHealth.Add(health))
+					{
+						float intensity = Mathf.Clamp01(damageAmount / Mathf.Max(1f, playerHealth.maxHealth));
+						playerHealth.TakeDamage(damageAmount, DamageSource.Explosion, intensity);
+					}
+				}
+				else if (health == null || hitHealth.Add(health))
+				{
 					col.SendMessageUpwards("ChangeHealth", -damageAmount, SendMessageOptions.DontRequireReceiver);
+				}
 			}
 		}
 

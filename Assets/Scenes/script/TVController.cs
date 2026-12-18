@@ -29,6 +29,13 @@ public class TVController : MonoBehaviour
     public LayerMask obstacleLayer;   // Chọn Layer của Tường / Vật cản
     public float filterTransitionSpeed = 8f; // Tốc độ làm mượt tiếng (càng cao đổi càng nhanh)
 
+    [Header("Nhịp Timer đếm ngược")]
+    public float timerStartInterval = 4.0f;
+    public float timerMidInterval = 1.2f;
+    public float timerUrgentInterval = 0.45f;
+    public float timerCriticalInterval = 0.14f;
+    public float timerCriticalMaxPitch = 1.32f;
+
     private int currentChannelIndex = 0;
     private float currentVolume = 1f;
     private bool isTVOn = false;
@@ -36,6 +43,11 @@ public class TVController : MonoBehaviour
 
     // Biến dùng để làm mượt âm thanh
     private float currentFilter = 0f;
+
+    public bool IsTVOn => isTVOn;
+    public float CurrentFilter => currentFilter;
+    public int CurrentChannelIndex => currentChannelIndex;
+    public float CurrentVolume => currentVolume;
 
     private AudioSource tickSource;
     private AudioClip tickClip;
@@ -92,13 +104,19 @@ public class TVController : MonoBehaviour
     void Update()
     {
         var flow = GameFlowManager.Instance;
-        if (flow != null && flow.IsRunActive && flow.RunElapsedTime >= nextTickAt)
+        if (flow != null && flow.IsRunActive)
         {
-            var audio = AudioManager.Instance;
-            float volume = audio == null ? 1f : (audio.IsSfxMuted ? 0f : audio.CurrentSfxVolume);
-            tickSource.PlayOneShot(tickClip, volume);
-            float interval = Mathf.Lerp(1f, 5f, Mathf.InverseLerp(15f, GameFlowManager.RunDuration, flow.SecondsLeft));
-            nextTickAt = flow.RunElapsedTime + interval;
+            float interval = ComputeTimerInterval(flow.SecondsLeft);
+            nextTickAt = Mathf.Min(nextTickAt, flow.RunElapsedTime + interval);
+            if (flow.RunElapsedTime >= nextTickAt)
+            {
+                var audio = AudioManager.Instance;
+                float baseVol = audio == null ? 1f : (audio.IsSfxMuted ? 0f : audio.CurrentSfxVolume);
+                float urgency = Mathf.InverseLerp(20f, 0f, flow.SecondsLeft);
+                tickSource.pitch = Mathf.Lerp(1f, timerCriticalMaxPitch, urgency);
+                tickSource.PlayOneShot(tickClip, baseVol * Mathf.Lerp(1f, 1.35f, urgency));
+                nextTickAt = flow.RunElapsedTime + interval;
+            }
         }
 
         // Công nghệ 3 - Audio Occlusion: Chỉ bắn tia kiểm tra vật cản khi TV đang bật
@@ -106,6 +124,20 @@ public class TVController : MonoBehaviour
         {
             CheckOcclusion();
         }
+    }
+
+    public float ComputeTimerInterval(float secondsLeft)
+    {
+        if (secondsLeft > 60f)
+        {
+            return Mathf.Lerp(timerMidInterval, timerStartInterval, Mathf.InverseLerp(60f, GameFlowManager.RunDuration, secondsLeft));
+        }
+        if (secondsLeft > 20f)
+        {
+            return Mathf.Lerp(timerUrgentInterval, timerMidInterval, Mathf.InverseLerp(20f, 60f, secondsLeft));
+        }
+        float urgentT = Mathf.Pow(Mathf.InverseLerp(0f, 20f, secondsLeft), 1.35f);
+        return Mathf.Lerp(timerCriticalInterval, timerUrgentInterval, urgentT);
     }
 
     // Two short pulses make the timer distinguishable from TV channels and footsteps.

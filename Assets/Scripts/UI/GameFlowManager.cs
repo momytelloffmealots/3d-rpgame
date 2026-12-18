@@ -50,6 +50,13 @@ public class GameFlowManager : MonoBehaviour
     [Range(0f, 1f)] public float menuMusicVolumeMultiplier = 0.85f;
     public float menuMusicFadeDuration = 0.45f;
 
+    [Header("=== ÂM THANH WIN / LOSE ===")]
+    [Tooltip("Clip phát khi Chiến thắng (để trống sẽ tự tạo fanfare)")]
+    public AudioClip victoryClip;
+    [Tooltip("Clip phát khi Thua / Hết giờ / Tử trận (để trống sẽ tự tạo stinger)")]
+    public AudioClip loseClip;
+    [Range(0f, 1.5f)] public float resultSoundVolume = 1f;
+
     public event Action<GameState, GameState> OnStateChanged;
 
     public const float RunDuration = 180f;
@@ -64,6 +71,9 @@ public class GameFlowManager : MonoBehaviour
     private bool controlsCached;
 
     private AudioSource menuMusicSource;
+    private AudioSource resultSfxSource;
+    private AudioClip runtimeVictoryClip;
+    private AudioClip runtimeLoseClip;
     private Coroutine menuMusicFadeCoroutine;
     private float menuMusicFadeFactor = 0f;
     private AudioManager subscribedAudioManager;
@@ -89,6 +99,7 @@ public class GameFlowManager : MonoBehaviour
         AudioManager.Instance?.SetInMainMenu(startPaused);
 
         SetupMenuMusicSource();
+        SetupResultSfxSource();
     }
 
     private void Start()
@@ -144,9 +155,105 @@ public class GameFlowManager : MonoBehaviour
             subscribedAudioManager = null;
         }
         Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
         AudioListener.pause = false;
         AudioManager.Instance?.SetInMainMenu(false);
+        AudioSnapshotController.Instance?.SetSlowMotion(false);
+        if (runtimeVictoryClip != null) Destroy(runtimeVictoryClip);
+        if (runtimeLoseClip != null) Destroy(runtimeLoseClip);
         if (Instance == this) Instance = null;
+    }
+
+    private void SetupResultSfxSource()
+    {
+        var child = transform.Find("ResultSFX");
+        GameObject host = child != null ? child.gameObject : new GameObject("ResultSFX");
+        host.transform.SetParent(transform, false);
+        resultSfxSource = host.GetComponent<AudioSource>();
+        if (resultSfxSource == null) resultSfxSource = host.AddComponent<AudioSource>();
+        resultSfxSource.playOnAwake = false;
+        resultSfxSource.loop = false;
+        resultSfxSource.spatialBlend = 0f;
+        resultSfxSource.ignoreListenerPause = true;
+
+        if (victoryClip == null) runtimeVictoryClip = CreateVictoryClip();
+        if (loseClip == null) runtimeLoseClip = CreateLoseClip();
+    }
+
+    private void PlayResultSound(bool isVictory)
+    {
+        if (resultSfxSource == null) SetupResultSfxSource();
+        var audio = AudioManager.Instance;
+        if (audio != null && audio.IsSfxMuted) return;
+
+        AudioClip clip = isVictory
+            ? (victoryClip != null ? victoryClip : runtimeVictoryClip)
+            : (loseClip != null ? loseClip : runtimeLoseClip);
+        if (clip == null || resultSfxSource == null) return;
+
+        float vol = resultSoundVolume * (audio != null ? audio.CurrentSfxVolume : 1f);
+        if (vol <= 0.001f) return;
+        resultSfxSource.PlayOneShot(clip, vol);
+    }
+
+    private static AudioClip CreateVictoryClip()
+    {
+        const int rate = 24000;
+        const float duration = 1.25f;
+        int totalSamples = Mathf.RoundToInt(rate * duration);
+        var samples = new float[totalSamples];
+        float[] notes = { 523.25f, 659.25f, 783.99f, 1046.50f }; // C5 - E5 - G5 - C6
+        float[] starts = { 0f, 0.11f, 0.22f, 0.34f };
+
+        for (int i = 0; i < totalSamples; i++)
+        {
+            float t = i / (float)rate;
+            float mix = 0f;
+            for (int n = 0; n < notes.Length; n++)
+            {
+                float nt = t - starts[n];
+                if (nt < 0f) continue;
+                float env = Mathf.Min(nt * 90f, 1f) * Mathf.Exp((n == 3 ? -2.4f : -5.5f) * nt);
+                float tone = 0.7f * Mathf.Sin(2f * Mathf.PI * notes[n] * nt)
+                           + 0.3f * Mathf.Sin(2f * Mathf.PI * (notes[n] * 2f) * nt);
+                mix += tone * env * (n == 3 ? 0.38f : 0.26f);
+            }
+            samples[i] = Mathf.Clamp(mix, -0.95f, 0.95f);
+        }
+
+        var clip = AudioClip.Create("Victory Fanfare", totalSamples, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    private static AudioClip CreateLoseClip()
+    {
+        const int rate = 24000;
+        const float duration = 1.35f;
+        int totalSamples = Mathf.RoundToInt(rate * duration);
+        var samples = new float[totalSamples];
+        float[] notes = { 196.00f, 155.56f, 130.81f, 98.00f }; // G3 - Eb3 - C3 - G2
+        float[] starts = { 0f, 0.16f, 0.32f, 0.50f };
+
+        for (int i = 0; i < totalSamples; i++)
+        {
+            float t = i / (float)rate;
+            float mix = 0f;
+            for (int n = 0; n < notes.Length; n++)
+            {
+                float nt = t - starts[n];
+                if (nt < 0f) continue;
+                float env = Mathf.Min(nt * 65f, 1f) * Mathf.Exp((n == 3 ? -2.1f : -4.2f) * nt);
+                float tone = 0.72f * Mathf.Sin(2f * Mathf.PI * notes[n] * nt)
+                           + 0.28f * Mathf.Sin(2f * Mathf.PI * (notes[n] * 1.5f) * nt);
+                mix += tone * env * (n == 3 ? 0.42f : 0.28f);
+            }
+            samples[i] = Mathf.Clamp(mix, -0.95f, 0.95f);
+        }
+
+        var clip = AudioClip.Create("Lose Stinger", totalSamples, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     private void SetupMenuMusicSource()
@@ -353,7 +460,12 @@ public class GameFlowManager : MonoBehaviour
         if (playerCamera != null) playerCamera.enabled = !isMainMenu;
 
         // MainMenu và Pause đều tạm dừng thời gian game + dừng mọi AudioSource SFX trong map
+        if (!isPlaying)
+        {
+            AudioSnapshotController.Instance?.SetSlowMotion(false);
+        }
         Time.timeScale = (isMainMenu || isPaused) ? 0f : 1f;
+        Time.fixedDeltaTime = 0.02f;
         AudioListener.pause = isMainMenu || isPaused;
 
         // Trong MainMenu: tạm dừng toàn bộ FMOD bus trong game và bật nhạc Main Menu riêng
@@ -368,6 +480,17 @@ public class GameFlowManager : MonoBehaviour
 
         if (force || previous != nextState)
         {
+            if (!force && previous != nextState)
+            {
+                if (nextState == GameState.Victory)
+                {
+                    PlayResultSound(isVictory: true);
+                }
+                else if (nextState == GameState.Dead || nextState == GameState.TVExpired)
+                {
+                    PlayResultSound(isVictory: false);
+                }
+            }
             OnStateChanged?.Invoke(previous, nextState);
         }
     }
@@ -396,9 +519,11 @@ public class GameFlowManager : MonoBehaviour
     {
         skipMainMenuOnNextLoad = true;
         Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
         AudioListener.pause = false;
         AudioManager.Instance?.SetInMainMenu(false);
         AudioSnapshotController.Instance?.SetPaused(false);
+        AudioSnapshotController.Instance?.SetSlowMotion(false);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
@@ -406,9 +531,11 @@ public class GameFlowManager : MonoBehaviour
     {
         skipMainMenuOnNextLoad = false;
         Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
         AudioListener.pause = false;
         AudioManager.Instance?.SetInMainMenu(false);
         AudioSnapshotController.Instance?.SetPaused(false);
+        AudioSnapshotController.Instance?.SetSlowMotion(false);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 

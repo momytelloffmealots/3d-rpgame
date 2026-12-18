@@ -3,16 +3,15 @@ using FMODUnity;
 using FMOD.Studio;
 
 /// <summary>
-/// Điều khiển chuyển động lắc đầu khi bước (Head Bob) và phát âm thanh bước chân 3D theo bề mặt vật liệu.
+/// Điều khiển chuyển động lắc đầu khi bước (Head Bob), bước chân 3D theo bề mặt + tốc độ chạy (CapsLock),
+/// và âm thanh tiếp đất biến thiên theo vận tốc rơi.
 /// Cơ chế FMOD Surface Footsteps (3 bước):
 ///   1. Bắn tia Raycast xuống dưới chân để đọc Tag bề mặt (Ground, Grass, Wood, water).
 ///   2. Ánh xạ Tag sang giá trị số (0..3) tương ứng với Parameter "Surface" trong FMOD Studio.
-///   3. Phát EventInstance 3D tại vị trí nhân vật rồi giải phóng RAM ngay sau khi kích hoạt.
+///   3. Điều chỉnh tần suất, âm lượng & cao độ theo trạng thái Đi bộ / Chạy nhanh [CapsLock] hoặc vận tốc tiếp đất.
 /// </summary>
 public class FirstPersonHeadBob : MonoBehaviour
 {
-    private const float DefaultFootstepVolume = 1.26f; // Tăng khoảng 2 dB cho mẫu thảm.
-
     [SerializeField] Transform head;
 
     [SerializeField] float headBobFrequency = 1.5f;
@@ -46,11 +45,34 @@ public class FirstPersonHeadBob : MonoBehaviour
     Vector3 prevPosition;
     Vector3 prevVelocity = Vector3.zero;
     bool prevGrounded = true;
+    float peakFallSpeed = 0f;
 
     [Header("=== FMOD FOOTSTEPS ===")]
     public EventReference footstepsound;
     public float TimeInterval = 0.3f;
     public float TimeElapse = 0f;
+
+    [Header("=== SPRINT FOOTSTEPS (CAPSLOCK) ===")]
+    [Tooltip("Nhịp bước khi bật chạy nhanh [CapsLock] (nhỏ hơn = bước dồn dập hơn)")]
+    public float sprintStepInterval = 0.22f;
+    public float walkVolume = 0.85f;
+    public float sprintVolume = 1.25f;
+    public Vector2 walkPitchRange = new Vector2(0.95f, 1.03f);
+    public Vector2 sprintPitchRange = new Vector2(1.06f, 1.16f);
+
+    [Header("=== LANDING IMPACT AUDIO ===")]
+    [Tooltip("Vận tốc rơi (m/s) bắt đầu tính tiếng tiếp đất nhẹ -> nặng")]
+    public float minImpactSpeed = 2.0f;
+    public float maxImpactSpeed = 16.0f;
+    public float minLandVolume = 0.35f;
+    public float maxLandVolume = 1.45f;
+    public float maxLandPitch = 1.12f;
+    public float minLandPitch = 0.72f;
+
+    public string CurrentSurfaceName { get; private set; } = "Ground";
+    public float LastLandingSpeed { get; private set; }
+    public float LastLandingIntensity { get; private set; }
+    public bool IsSprinting => character != null && character.IsSprinting;
 
     void Start()
     {
@@ -74,7 +96,10 @@ public class FirstPersonHeadBob : MonoBehaviour
     {
         if (cachedRigidbody == null || character == null) return;
 
-        Vector3 velocity = (cachedRigidbody.position - prevPosition) / Time.deltaTime;
+        float dt = Time.deltaTime;
+        if (dt <= 0.00001f) return;
+
+        Vector3 velocity = (cachedRigidbody.position - prevPosition) / dt;
         Vector3 velocityChange = velocity - prevVelocity;
         prevPosition = cachedRigidbody.position;
         prevVelocity = velocity;
@@ -83,7 +108,7 @@ public class FirstPersonHeadBob : MonoBehaviour
         springVelocity -= velocityChange.y;
         springVelocity -= springPos * springElastic;
         springVelocity *= springDampen;
-        springPos += springVelocity * Time.deltaTime;
+        springPos += springVelocity * dt;
         springPos = Mathf.Clamp(springPos, -.3f, .3f);
 
         if (Mathf.Abs(springVelocity) < springVelocityThreshold && Mathf.Abs(springPos) < springPositionThreshold)
@@ -94,14 +119,14 @@ public class FirstPersonHeadBob : MonoBehaviour
 
         float flatVelocity = new Vector3(velocity.x, 0, velocity.z).magnitude;
         float strideLengthen = 1 + (flatVelocity * bobStrideSpeedLengthen);
-        headBobCycle += (flatVelocity / strideLengthen) * (Time.deltaTime / headBobFrequency);
+        headBobCycle += (flatVelocity / strideLengthen) * (dt / headBobFrequency);
 
         float bobFactor = Mathf.Sin(headBobCycle * Mathf.PI * 2);
         float bobSwayFactor = Mathf.Sin(headBobCycle * Mathf.PI * 2 + Mathf.PI * .5f);
         bobFactor = 1 - (bobFactor * .5f + 1);
         bobFactor *= bobFactor;
 
-        headBobFade = Mathf.Lerp(headBobFade, flatVelocity < 0.1f ? 0f : 1f, Time.deltaTime);
+        headBobFade = Mathf.Lerp(headBobFade, flatVelocity < 0.1f ? 0f : 1f, dt);
 
         if (head != null)
         {
@@ -114,24 +139,36 @@ public class FirstPersonHeadBob : MonoBehaviour
             head.localRotation = Quaternion.Euler(xTilt, 0, zTilt);
         }
 
-        // Xử lý âm thanh Nhảy / Tiếp đất / Bước chân
+        // Xử lý âm thanh Nhảy / Tiếp đất theo vận tốc rơi / Bước chân theo chế độ Đi bộ vs Chạy nhanh
         if (character.grounded)
         {
             if (!prevGrounded)
             {
+                float impactNorm = Mathf.Clamp01(Mathf.InverseLerp(minImpactSpeed, maxImpactSpeed, peakFallSpeed));
+                LastLandingSpeed = peakFallSpeed;
+                LastLandingIntensity = impactNorm;
+                peakFallSpeed = 0f;
+
                 if (landSound != null && cachedAudioSource != null)
                 {
-                    cachedAudioSource.clip = landSound;
-                    cachedAudioSource.Play();
+                    cachedAudioSource.pitch = Mathf.Lerp(maxLandPitch, minLandPitch, impactNorm);
+                    cachedAudioSource.PlayOneShot(landSound, Mathf.Lerp(minLandVolume, maxLandVolume, impactNorm));
                 }
+
+                // Phát thêm tiếng va chạm bề mặt qua FMOD theo đúng chất liệu đất/cỏ/gỗ/nước
+                PlayFootstepWithSurface(isLanding: true, impactIntensity: impactNorm);
             }
             else if (flatVelocity > 0.1f)
             {
-                TimeElapse -= Time.deltaTime;
+                float stepInterval = character.IsSprinting
+                    ? Mathf.Min(sprintStepInterval, TimeInterval)
+                    : TimeInterval;
+
+                TimeElapse -= dt;
                 if (TimeElapse <= 0f)
                 {
-                    PlayFootstepWithSurface();
-                    TimeElapse = TimeInterval;
+                    PlayFootstepWithSurface(isLanding: false, impactIntensity: 0f);
+                    TimeElapse = stepInterval;
                 }
             }
             else
@@ -142,53 +179,85 @@ public class FirstPersonHeadBob : MonoBehaviour
         }
         else
         {
-            if (prevGrounded && jumpSound != null && cachedAudioSource != null)
+            if (prevGrounded)
             {
-                cachedAudioSource.clip = jumpSound;
-                cachedAudioSource.Play();
+                peakFallSpeed = 0f;
+                if (jumpSound != null && cachedAudioSource != null)
+                {
+                    cachedAudioSource.pitch = Random.Range(0.96f, 1.04f);
+                    cachedAudioSource.PlayOneShot(jumpSound, 0.9f);
+                }
             }
+
+            // Ghi nhận vận tốc rơi lớn nhất trên không
+            float downwardSpeed = -cachedRigidbody.linearVelocity.y;
+            if (downwardSpeed > peakFallSpeed)
+            {
+                peakFallSpeed = downwardSpeed;
+            }
+
             prevGrounded = false;
         }
     }
 
     /// <summary>
-    /// Phát âm thanh bước chân FMOD tự động đổi chất liệu theo bề mặt dưới chân nhân vật.
+    /// Phát âm thanh bước chân / tiếp đất FMOD tự động đổi chất liệu theo bề mặt dưới chân nhân vật,
+    /// đồng thời biến thiên âm lượng & cao độ theo chạy nhanh [CapsLock] hoặc vận tốc rơi.
     /// </summary>
-    void PlayFootstepWithSurface()
+    void PlayFootstepWithSurface(bool isLanding, float impactIntensity)
     {
-        if (footstepsound.IsNull) return;
-
         // Bước 1: Bắn tia Raycast thẳng xuống để kiểm tra bề mặt đang đứng
         float surfaceValue = 0f; // 0 = Carpet / Ground mặc định trong FMOD
-        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, 2.0f))
+        string surfaceLabel = "Ground";
+        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, 2.2f, ~0, QueryTriggerInteraction.Ignore))
         {
             // Bước 2: Quy đổi Tag Unity -> giá trị Parameter "Surface" của FMOD Studio
             switch (hit.collider.tag)
             {
                 case "Grass":
                     surfaceValue = 1f;
+                    surfaceLabel = "Grass";
                     break;
                 case "Wood":
                     surfaceValue = 2f;
+                    surfaceLabel = "Wood";
                     break;
                 case "water":
                     surfaceValue = 3f;
+                    surfaceLabel = "Water";
                     break;
                 case "Ground":
                 default:
                     surfaceValue = 0f;
+                    surfaceLabel = "Ground";
                     break;
             }
         }
+        CurrentSurfaceName = surfaceLabel;
 
-        // Bước 3: Tạo EventInstance 3D tại vị trí nhân vật, truyền tham số Surface rồi phát
+        if (footstepsound.IsNull) return;
+
+        // Bước 3: Tạo EventInstance 3D tại vị trí nhân vật, truyền tham số Surface + Volume/Pitch rồi phát
         EventInstance footstepInst = RuntimeManager.CreateInstance(footstepsound);
         footstepInst.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
         footstepInst.setParameterByName("Surface", surfaceValue);
-        if (surfaceValue == 0f)
+
+        if (isLanding)
         {
-            footstepInst.setVolume(DefaultFootstepVolume);
+            footstepInst.setVolume(Mathf.Lerp(0.7f, 1.55f, impactIntensity));
+            footstepInst.setPitch(Mathf.Lerp(1.06f, 0.78f, impactIntensity));
         }
+        else if (character != null && character.IsSprinting)
+        {
+            footstepInst.setVolume(sprintVolume);
+            footstepInst.setPitch(Random.Range(sprintPitchRange.x, sprintPitchRange.y));
+        }
+        else
+        {
+            footstepInst.setVolume(walkVolume);
+            footstepInst.setPitch(Random.Range(walkPitchRange.x, walkPitchRange.y));
+        }
+
         footstepInst.start();
         footstepInst.release();
     }
