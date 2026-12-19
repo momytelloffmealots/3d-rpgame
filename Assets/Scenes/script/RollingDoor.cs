@@ -28,11 +28,7 @@ public class RollingDoor : MonoBehaviour
     {
         isOpen = !isOpen;
 
-        // PlayOneShotAttached: Gắn nguồn âm 3D bám theo GameObject cửa khi cửa đang trượt lên/xuống
-        if (!doorSoundEvent.IsNull)
-        {
-            RuntimeManager.PlayOneShotAttached(doorSoundEvent, gameObject);
-        }
+        AudioManager.PlayFmod(doorSoundEvent, AudioCategory.Environment, gameObject, attach: true);
 
         // Chạy hiệu ứng trượt
         if (doorCoroutine != null) StopCoroutine(doorCoroutine);

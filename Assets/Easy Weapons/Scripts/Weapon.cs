@@ -145,6 +145,7 @@ public class Weapon : MonoBehaviour
 	public AudioClip dryFireSound;
 
 	private AudioSource cachedAudioSource;
+	private float sourceBaseVolume;
 	private bool canFire = true;
 	private readonly List<BulletHolePool> matchingPools = new List<BulletHolePool>();
 
@@ -159,6 +160,7 @@ public class Weapon : MonoBehaviour
 		{
 			cachedAudioSource = gameObject.AddComponent<AudioSource>();
 		}
+		sourceBaseVolume = cachedAudioSource.volume;
 
 		if (raycastStartSpot == null) raycastStartSpot = transform;
 		if (muzzleEffectsPosition == null) muzzleEffectsPosition = transform;
@@ -298,10 +300,18 @@ public class Weapon : MonoBehaviour
 		if (!infiniteAmmo) currentAmmo--;
 
 		Ray ray = new Ray(raycastStartSpot.position, raycastStartSpot.forward);
+		bool playedImpact = false;
 		for (int i = 0; i < shotPerRound; i++)
 		{
 			if (Physics.Raycast(ray, out RaycastHit hit, range))
 			{
+				// Pellets currently share this ray. Play one impact for the shot.
+				if (!playedImpact)
+				{
+					BulletImpactAudio.Play(hit.collider, hit.point);
+					playedImpact = true;
+				}
+
 				hit.collider.gameObject.SendMessageUpwards("ChangeHealth", -power, SendMessageOptions.DontRequireReceiver);
 
 				if (makeBulletHoles) PlaceBulletHole(hit);
@@ -323,7 +333,7 @@ public class Weapon : MonoBehaviour
 		}
 
 		SpawnMuzzleAndShellEffects();
-		PlayClip(fireSound);
+		PlayClip(fireSound, duckBgm: true);
 	}
 
 	public void Launch()
@@ -352,7 +362,7 @@ public class Weapon : MonoBehaviour
 		}
 
 		SpawnMuzzleAndShellEffects();
-		PlayClip(fireSound);
+		PlayClip(fireSound, duckBgm: true);
 	}
 
 	void Beam()
@@ -406,10 +416,15 @@ public class Weapon : MonoBehaviour
 			}
 		}
 
-		if (cachedAudioSource != null && fireSound != null && !cachedAudioSource.isPlaying)
+		if (cachedAudioSource != null && fireSound != null)
 		{
-			cachedAudioSource.clip = fireSound;
-			cachedAudioSource.Play();
+			cachedAudioSource.volume = sourceBaseVolume * AudioManager.UnitySfxGain(AudioCategory.Weapons);
+			if (!cachedAudioSource.isPlaying && cachedAudioSource.volume > 0f)
+			{
+				cachedAudioSource.clip = fireSound;
+				cachedAudioSource.Play();
+			}
+			if (cachedAudioSource.isPlaying) AudioManager.KeyBgmFromUnity(cachedAudioSource.volume);
 		}
 	}
 
@@ -439,11 +454,14 @@ public class Weapon : MonoBehaviour
 		PlayClip(dryFireSound);
 	}
 
-	private void PlayClip(AudioClip clip)
+	private void PlayClip(AudioClip clip, bool duckBgm = false)
 	{
 		if (cachedAudioSource != null && clip != null)
 		{
-			cachedAudioSource.PlayOneShot(clip);
+			float gain = AudioManager.UnitySfxGain(AudioCategory.Weapons);
+			if (gain <= 0f) return;
+			cachedAudioSource.PlayOneShot(clip, gain);
+			if (duckBgm) AudioManager.KeyBgmFromUnity(gain * cachedAudioSource.volume);
 		}
 	}
 

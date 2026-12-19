@@ -15,13 +15,28 @@ public class MenuAudioManager : MonoBehaviour
     public Toggle muteSfxToggle;
     public TMP_Text bgmValueText;
     public TMP_Text sfxValueText;
+    private AudioManager audioManager;
+    private AudioSettingsTabs tabs;
 
     private void OnEnable()
     {
-        if (bgmSlider != null) bgmSlider.onValueChanged.AddListener(SetBGMVolume);
-        if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(SetSFXVolume);
+        if (bgmSlider != null)
+        {
+            bgmSlider.minValue = 0f;
+            bgmSlider.onValueChanged.AddListener(SetBGMVolume);
+        }
+        if (sfxSlider != null)
+        {
+            sfxSlider.minValue = 0f;
+            sfxSlider.onValueChanged.AddListener(SetSFXVolume);
+        }
         if (muteBgmToggle != null) muteBgmToggle.onValueChanged.AddListener(ToggleMuteBGM);
         if (muteSfxToggle != null) muteSfxToggle.onValueChanged.AddListener(ToggleMuteSFX);
+        audioManager = AudioManager.GetOrCreate();
+        if (Application.isPlaying && tabs == null && bgmSlider != null && sfxSlider != null &&
+            sfxSlider.transform.parent.parent.Find("Btn_Back") != null)
+            tabs = new AudioSettingsTabs(audioManager, bgmSlider, sfxSlider);
+        audioManager.OnVolumeChanged += OnAudioChanged;
         RefreshUIAndAudio();
     }
 
@@ -31,6 +46,7 @@ public class MenuAudioManager : MonoBehaviour
         if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(SetSFXVolume);
         if (muteBgmToggle != null) muteBgmToggle.onValueChanged.RemoveListener(ToggleMuteBGM);
         if (muteSfxToggle != null) muteSfxToggle.onValueChanged.RemoveListener(ToggleMuteSFX);
+        if (audioManager != null) audioManager.OnVolumeChanged -= OnAudioChanged;
     }
 
     public void RefreshUIAndAudio()
@@ -54,6 +70,12 @@ public class MenuAudioManager : MonoBehaviour
         {
             sfxValueText.text = audio.IsSfxMuted ? "TẮT" : $"{Mathf.RoundToInt(audio.CurrentSfxVolume * 100f)}%";
         }
+    }
+
+    private void OnAudioChanged()
+    {
+        SyncUI(audioManager);
+        tabs?.Refresh();
     }
 
     public void SetBGMVolume(float volume)

@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="MixerGroup" id="{8558550f-34ee-4ac8-9f21-596753956f37}">
+		<property name="name">
+			<value>BGM Duck Key</value>
+		</property>
+		<property name="volume">
+			<value>-79</value>
+		</property>
+		<relationship name="effectChain">
+			<destination>{bd045066-027b-49b5-8fb2-21a18eaf35fb}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{bd67960d-607f-4fc0-ad6e-533551830f21}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{af9d027a-3a1f-49a8-a9ef-4cbe20673632}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusEffectChain" id="{bd045066-027b-49b5-8fb2-21a18eaf35fb}">
+		<relationship name="effects">
+			<destination>{32b8162c-29cc-4318-a97a-9352d68728e8}</destination>
+			<destination>{54bb1a37-8650-4678-80f7-3acfe1a2c1d8}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{bd67960d-607f-4fc0-ad6e-533551830f21}" />
+	<object class="Sidechain" id="{32b8162c-29cc-4318-a97a-9352d68728e8}" />
+	<object class="MixerBusFader" id="{54bb1a37-8650-4678-80f7-3acfe1a2c1d8}" />
+</objects>

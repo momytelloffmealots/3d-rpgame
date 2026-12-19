@@ -183,17 +183,15 @@ public class GameFlowManager : MonoBehaviour
     private void PlayResultSound(bool isVictory)
     {
         if (resultSfxSource == null) SetupResultSfxSource();
-        var audio = AudioManager.Instance;
-        if (audio != null && audio.IsSfxMuted) return;
-
         AudioClip clip = isVictory
             ? (victoryClip != null ? victoryClip : runtimeVictoryClip)
             : (loseClip != null ? loseClip : runtimeLoseClip);
         if (clip == null || resultSfxSource == null) return;
 
-        float vol = resultSoundVolume * (audio != null ? audio.CurrentSfxVolume : 1f);
+        float vol = resultSoundVolume * AudioManager.UnitySfxGain(AudioCategory.Interface);
         if (vol <= 0.001f) return;
         resultSfxSource.PlayOneShot(clip, vol);
+        AudioManager.KeyBgmFromUnity(vol, sustained: true);
     }
 
     private static AudioClip CreateVictoryClip()
@@ -289,7 +287,7 @@ public class GameFlowManager : MonoBehaviour
         AudioManager am = AudioManager.Instance;
         if (am == null) return 0.25f * menuMusicVolumeMultiplier;
         if (am.IsBgmMuted) return 0f;
-        return am.CurrentBgmVolume * menuMusicVolumeMultiplier;
+        return am.CurrentBgmVolume * menuMusicVolumeMultiplier * AudioManager.CategoryGain(AudioCategory.MenuMusic);
     }
 
     private void SyncMenuMusicVolume()

@@ -128,11 +128,7 @@ public class MenuButtonEffect : MonoBehaviour,
         EnsureAudioSource();
         if (audioSource != null)
         {
-            float sfxScale = 1f;
-            if (AudioManager.Instance != null)
-            {
-                sfxScale = AudioManager.Instance.IsSfxMuted ? 0f : AudioManager.Instance.CurrentSfxVolume;
-            }
+            float sfxScale = AudioManager.UnitySfxGain(AudioCategory.Interface);
             if (sfxScale <= 0.001f) return;
             audioSource.PlayOneShot(clip, volume * sfxScale);
         }

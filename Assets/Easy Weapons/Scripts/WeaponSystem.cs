@@ -1,4 +1,6 @@
 // Easy Weapons by MutantGopher
+using FMOD.Studio;
+using FMODUnity;
 using UnityEngine;
 
 public class WeaponSystem : MonoBehaviour
@@ -12,6 +14,10 @@ public class WeaponSystem : MonoBehaviour
         "Weapon 6", "Weapon 7", "Weapon 8", "Weapon 9"
     };
     private int weaponIndex;
+    private bool hasSelectedWeapon;
+    private EventInstance equipSound;
+    private AudioManager audioManager;
+    private const string EquipEventPath = "event:/GunSound/Equip";
 
     public int ActiveWeaponIndex => weaponIndex;
     public GameObject ActiveWeapon => (weaponIndex >= 0 && weaponIndex < weapons.Length) ? weapons[weaponIndex] : null;
@@ -36,12 +42,48 @@ public class WeaponSystem : MonoBehaviour
     {
         if (index < 0 || index >= weapons.Length || weapons[index] == null) return;
 
+        bool changedWeapon = hasSelectedWeapon && ActiveWeapon != weapons[index];
         SendMessageUpwards("OnEasyWeaponsSwitch", SendMessageOptions.DontRequireReceiver);
         weaponIndex = index;
+        hasSelectedWeapon = true;
         foreach (var weapon in weapons)
         {
             if (weapon != null) weapon.SetActive(weapon == weapons[index]);
         }
+
+        if (changedWeapon && GameFlowManager.IsPlaying) PlayEquipSound();
+    }
+
+    private void PlayEquipSound()
+    {
+        float gain = AudioManager.CategoryGain(AudioCategory.WeaponSwitch);
+        if (gain <= 0f || (AudioManager.Instance != null && AudioManager.Instance.IsSfxMuted)) return;
+
+        if (!equipSound.isValid())
+        {
+            if (RuntimeManager.StudioSystem.getEvent(EquipEventPath, out var description) != FMOD.RESULT.OK)
+                return;
+            if (description.createInstance(out equipSound) != FMOD.RESULT.OK) return;
+            audioManager = AudioManager.Instance;
+            if (audioManager != null) audioManager.OnVolumeChanged += ApplyEquipVolume;
+        }
+
+        equipSound.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
+        equipSound.setVolume(gain);
+        equipSound.start();
+    }
+
+    private void ApplyEquipVolume()
+    {
+        if (equipSound.isValid()) equipSound.setVolume(AudioManager.CategoryGain(AudioCategory.WeaponSwitch));
+    }
+
+    private void OnDestroy()
+    {
+        if (audioManager != null) audioManager.OnVolumeChanged -= ApplyEquipVolume;
+        if (!equipSound.isValid()) return;
+        equipSound.stop(STOP_MODE.IMMEDIATE);
+        equipSound.release();
     }
 
     public void NextWeapon() => CycleWeapon(1);

@@ -61,7 +61,11 @@ public class Projectile : MonoBehaviour
 
 	void OnCollisionEnter(Collision col)
 	{
-		Explode(col.contacts[0].point);
+		Vector3 point = col.GetContact(0).point;
+		if (damageType == DamageType.Direct)
+			BulletImpactAudio.Play(col.collider, point);
+
+		Explode(point);
 
 		if (damageType == DamageType.Direct)
 		{

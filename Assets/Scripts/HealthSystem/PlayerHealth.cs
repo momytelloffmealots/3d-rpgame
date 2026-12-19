@@ -35,7 +35,7 @@ public class PlayerHealth : Health
     [Range(0f, 1.5f)] public float explosionDamageAudioVolume = 1.15f;
 
     [Header("=== BACKGROUND MUSIC CONTROL ===")]
-    [Tooltip("Tự động tắt nhạc nền (BGM) khi người chơi tử trận và bật lại khi hồi sinh")]
+    [Tooltip("Tắt BGM sau tiếng tử trận và bật lại khi hồi sinh")]
     public bool stopBGMOnDeath = true;
 
     [Header("=== RESPAWN & SETTINGS ===")]
@@ -72,6 +72,9 @@ public class PlayerHealth : Health
     public float LastExplosionDamage { get; private set; }
     private float lastHurtSoundTime = -1f;
     private Coroutine deathCameraCoroutine;
+    private Coroutine explosionVoiceCoroutine;
+    private Coroutine stopMusicCoroutine;
+    private const float ExplosionVoiceDelay = 0.25f;
 
     public override void Start()
     {
@@ -177,7 +180,11 @@ public class PlayerHealth : Health
 
         if (currentHealth <= 0 && canDie)
         {
-            Die();
+            Die(source == DamageSource.Explosion);
+        }
+        else if (source == DamageSource.Explosion)
+        {
+            QueueExplosionVoice(false, impactIntensity);
         }
         else
         {
@@ -204,7 +211,9 @@ public class PlayerHealth : Health
     /// <summary>
     /// Xử lý người chơi tử trận
     /// </summary>
-    public override void Die()
+    public override void Die() => Die(false);
+
+    private void Die(bool fromExplosion)
     {
         if (dead) return;
         if (GameFlowManager.Instance != null)
@@ -216,7 +225,8 @@ public class PlayerHealth : Health
         Debug.Log("[PlayerHealth] Người chơi ĐÃ TỬ TRẬN!");
 
         // Phát âm thanh khi chết & tắt nhịp tim Low-Health
-        PlayDieSound();
+        if (fromExplosion) QueueExplosionVoice(true);
+        else PlayDieSound();
         AudioSnapshotController.Instance?.UpdatePlayerHealth(currentHealth, maxHealth, true);
 
         if (GameFlowManager.Instance == null)
@@ -243,10 +253,10 @@ public class PlayerHealth : Health
         // Kích hoạt sự kiện chết
         OnDeathEvent?.Invoke();
 
-        // Tắt nhạc nền BGM khi chết
+        // Keep the music under the death cue before applying the configured stop.
         if (stopBGMOnDeath)
         {
-            AudioManager.GetOrCreate().SetPlayerDead(true);
+            stopMusicCoroutine = StartCoroutine(StopMusicAfterDeathCue());
         }
     }
 
@@ -299,6 +309,12 @@ public class PlayerHealth : Health
         {
             StopCoroutine(deathCameraCoroutine);
             deathCameraCoroutine = null;
+        }
+
+        if (stopMusicCoroutine != null)
+        {
+            StopCoroutine(stopMusicCoroutine);
+            stopMusicCoroutine = null;
         }
 
         // Đặt lại máu
@@ -358,6 +374,7 @@ public class PlayerHealth : Health
 
     private void PlayHurtSound(float impactIntensity = 0.5f)
     {
+        if (AudioManager.Instance != null && AudioManager.Instance.IsSfxMuted) return;
         // Chống phát dồn dập khi trúng nhiều viên đạn liên tiếp
         if (Time.time < lastHurtSoundTime + hurtSoundCooldown)
             return;
@@ -368,14 +385,16 @@ public class PlayerHealth : Health
 
         if (!hurtSoundFMOD.IsNull)
         {
-            PlayScaledFMODEvent(hurtSoundFMOD.Guid, volume, pitch);
+            PlayScaledFMODEvent(hurtSoundFMOD.Guid, volume * AudioManager.CategoryGain(AudioCategory.Player), pitch);
             return;
         }
 
         if (hurtSoundFallback != null && audioSource != null)
         {
             audioSource.pitch = pitch;
-            audioSource.PlayOneShot(hurtSoundFallback, volume);
+            float gain = volume * AudioManager.UnitySfxGain(AudioCategory.Player);
+            audioSource.PlayOneShot(hurtSoundFallback, gain);
+            AudioManager.KeyBgmFromUnity(gain);
             return;
         }
 
@@ -384,7 +403,7 @@ public class PlayerHealth : Health
         {
             var inst = RuntimeManager.CreateInstance("event:/Character/Player/Hurt");
             inst.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
-            inst.setVolume(volume);
+            inst.setVolume(volume * AudioManager.CategoryGain(AudioCategory.Player));
             inst.setPitch(pitch);
             inst.start();
             inst.release();
@@ -393,6 +412,29 @@ public class PlayerHealth : Health
         {
             Debug.Log("[PlayerHealth] >> HURT SOUND TRIGGERED (Chưa gán FMOD Event hoặc Fallback Clip)");
         }
+    }
+
+    private void QueueExplosionVoice(bool fatal, float impactIntensity = 0f)
+    {
+        if (explosionVoiceCoroutine != null) StopCoroutine(explosionVoiceCoroutine);
+        explosionVoiceCoroutine = StartCoroutine(PlayExplosionVoice(fatal, impactIntensity));
+    }
+
+    private IEnumerator PlayExplosionVoice(bool fatal, float impactIntensity)
+    {
+        yield return new WaitForSeconds(ExplosionVoiceDelay);
+        explosionVoiceCoroutine = null;
+        if (dead != fatal) yield break;
+
+        if (fatal) PlayDieSound();
+        else PlayHurtSound(impactIntensity);
+    }
+
+    private IEnumerator StopMusicAfterDeathCue()
+    {
+        yield return new WaitForSeconds(ExplosionVoiceDelay + 1.25f);
+        stopMusicCoroutine = null;
+        if (dead) AudioManager.GetOrCreate().SetPlayerDead(true);
     }
 
     private void PlayScaledFMODEvent(FMOD.GUID guid, float volume, float pitch)
@@ -454,9 +496,7 @@ public class PlayerHealth : Health
         }
         LastExplosionDamage = damage;
 
-        var am = AudioManager.Instance;
-        if (am != null && am.IsSfxMuted) return;
-        float sfxScale = am != null ? am.CurrentSfxVolume : 1f;
+        float sfxScale = AudioManager.UnitySfxGain(AudioCategory.Explosions);
         float vol = explosionDamageAudioVolume * tierGain * sfxScale;
         if (clip == null || explosionReactionSource == null || vol <= 0.001f) return;
 
@@ -533,19 +573,26 @@ public class PlayerHealth : Health
 
     private void PlayDieSound()
     {
+        if (AudioManager.Instance != null && AudioManager.Instance.IsSfxMuted) return;
         if (!dieSoundFMOD.IsNull)
         {
-            RuntimeManager.PlayOneShot(dieSoundFMOD, transform.position);
+            AudioManager.PlayFmod(dieSoundFMOD, AudioCategory.Player, gameObject);
             return;
         }
         if (dieSoundFallback != null && audioSource != null)
         {
-            audioSource.PlayOneShot(dieSoundFallback);
+            float gain = AudioManager.UnitySfxGain(AudioCategory.Player);
+            audioSource.PlayOneShot(dieSoundFallback, gain);
+            AudioManager.KeyBgmFromUnity(gain, sustained: true);
             return;
         }
         try
         {
-            RuntimeManager.PlayOneShot("event:/Character/Player/Death", transform.position);
+            var inst = RuntimeManager.CreateInstance("event:/Character/Player/Death");
+            inst.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
+            inst.setVolume(AudioManager.CategoryGain(AudioCategory.Player));
+            inst.start();
+            inst.release();
         }
         catch
         {

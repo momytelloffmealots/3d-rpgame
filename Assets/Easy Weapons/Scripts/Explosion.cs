@@ -17,6 +17,9 @@ public class Explosion : MonoBehaviour
 
 	IEnumerator Start()
 	{
+		foreach (var source in GetComponentsInChildren<AudioSource>(true))
+			source.volume *= AudioManager.UnitySfxGain(AudioCategory.Explosions);
+
 		yield return null;
 
 		Collider[] cols = Physics.OverlapSphere(transform.position, explosionRadius);

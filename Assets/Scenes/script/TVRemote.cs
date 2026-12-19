@@ -20,7 +20,7 @@ public class TVRemote : MonoBehaviour
 
     private void UseRemote(Command command)
     {
-        if (!clickSoundEvent.IsNull) RuntimeManager.PlayOneShot(clickSoundEvent, transform.position);
+        AudioManager.PlayFmod(clickSoundEvent, AudioCategory.Television, gameObject);
         var camera = Camera.main;
         if (camera == null) return;
 

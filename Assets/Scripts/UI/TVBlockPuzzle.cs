@@ -203,9 +203,8 @@ public sealed class TVBlockPuzzle : MonoBehaviour
 
     private void PlaySound(AudioClip clip, float volume)
     {
-        var audio = AudioManager.Instance;
-        if (clip == null || (audio != null && audio.IsSfxMuted)) return;
-        soundEffects.PlayOneShot(clip, volume * (audio != null ? audio.CurrentSfxVolume : 1f));
+        if (clip == null) return;
+        soundEffects.PlayOneShot(clip, volume * AudioManager.UnitySfxGain(AudioCategory.Television));
     }
 
     private void FixedUpdate()

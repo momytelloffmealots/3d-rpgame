@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="MixerGroup" id="{f85f672a-7e07-49ff-8c05-fffb230ef11a}">
+		<property name="name">
+			<value>BGM</value>
+		</property>
+		<relationship name="effectChain">
+			<destination>{842e9742-9fe6-412d-9fd5-28b5b85b80f7}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{36e6576c-470a-4ed6-88e2-fabf09d77ea3}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{af9d027a-3a1f-49a8-a9ef-4cbe20673632}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusEffectChain" id="{842e9742-9fe6-412d-9fd5-28b5b85b80f7}">
+		<relationship name="effects">
+			<destination>{dfe0d538-9efa-4886-9baf-b92668ba6d17}</destination>
+			<destination>{925ab1c2-64fc-4bf4-b0ba-4cb3ca8f7db7}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{36e6576c-470a-4ed6-88e2-fabf09d77ea3}" />
+	<object class="MixerBusFader" id="{925ab1c2-64fc-4bf4-b0ba-4cb3ca8f7db7}" />
+	<object class="CompressorEffect" id="{dfe0d538-9efa-4886-9baf-b92668ba6d17}">
+		<property name="threshold">
+			<value>-29</value>
+		</property>
+		<property name="ratio">
+			<value>1.65</value>
+		</property>
+		<property name="attackTime">
+			<value>12</value>
+		</property>
+		<property name="releaseTime">
+			<value>360</value>
+		</property>
+		<relationship name="sidechains">
+			<destination>{50d16fad-78f0-4da4-9f2c-eebef84e4d25}</destination>
+			<destination>{32b8162c-29cc-4318-a97a-9352d68728e8}</destination>
+		</relationship>
+	</object>
+</objects>

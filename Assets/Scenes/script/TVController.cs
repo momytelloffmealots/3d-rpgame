@@ -50,6 +50,7 @@ public class TVController : MonoBehaviour
     public float CurrentVolume => currentVolume;
 
     private AudioSource tickSource;
+    private AudioManager audioManager;
     private AudioClip tickClip;
     private float nextTickAt = 5f;
 
@@ -83,6 +84,9 @@ public class TVController : MonoBehaviour
             tvInstance = RuntimeManager.CreateInstance(tvEvent);
             RuntimeManager.AttachInstanceToGameObject(tvInstance, gameObject, GetComponent<Rigidbody>());
             UpdateTVState(shutdownIndex);
+            audioManager = AudioManager.GetOrCreate();
+            audioManager.OnVolumeChanged += ApplyCategoryVolume;
+            ApplyCategoryVolume();
         }
     }
 
@@ -110,11 +114,12 @@ public class TVController : MonoBehaviour
             nextTickAt = Mathf.Min(nextTickAt, flow.RunElapsedTime + interval);
             if (flow.RunElapsedTime >= nextTickAt)
             {
-                var audio = AudioManager.Instance;
-                float baseVol = audio == null ? 1f : (audio.IsSfxMuted ? 0f : audio.CurrentSfxVolume);
+                float baseVol = AudioManager.UnitySfxGain(AudioCategory.Television);
                 float urgency = Mathf.InverseLerp(20f, 0f, flow.SecondsLeft);
                 tickSource.pitch = Mathf.Lerp(1f, timerCriticalMaxPitch, urgency);
                 tickSource.PlayOneShot(tickClip, baseVol * Mathf.Lerp(1f, 1.35f, urgency));
+                if (CanInteract)
+                    AudioManager.KeyBgmFromUnity(baseVol * 0.65f);
                 nextTickAt = flow.RunElapsedTime + interval;
             }
         }
@@ -237,6 +242,7 @@ public class TVController : MonoBehaviour
 
     void OnDestroy()
     {
+        if (audioManager != null) audioManager.OnVolumeChanged -= ApplyCategoryVolume;
         if (Instance == this) Instance = null;
         if (tickClip != null) Destroy(tickClip);
         if (tvInstance.isValid())
@@ -244,5 +250,12 @@ public class TVController : MonoBehaviour
             tvInstance.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT);
             tvInstance.release();
         }
+    }
+
+    private void ApplyCategoryVolume()
+    {
+        if (tvInstance.isValid())
+            tvInstance.setVolume(audioManager != null && audioManager.IsSfxMuted
+                ? 0f : AudioManager.CategoryGain(AudioCategory.Television));
     }
 }

@@ -73,7 +73,7 @@ public class SurfaceInteractionAudio : MonoBehaviour
 
         // Random nhẹ cao độ (Pitch) giúp tiếng va chạm tự nhiên hơn
         audioSource.pitch = Random.Range(data.minPitch, data.maxPitch);
-        audioSource.PlayOneShot(clip, data.volume);
+        audioSource.PlayOneShot(clip, data.volume * AudioManager.UnitySfxGain(AudioCategory.Casings));
     }
 
     private SurfaceAudio GetSurfaceAudio(string tag)

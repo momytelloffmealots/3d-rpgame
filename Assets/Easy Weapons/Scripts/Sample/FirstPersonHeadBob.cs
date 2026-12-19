@@ -152,7 +152,8 @@ public class FirstPersonHeadBob : MonoBehaviour
                 if (landSound != null && cachedAudioSource != null)
                 {
                     cachedAudioSource.pitch = Mathf.Lerp(maxLandPitch, minLandPitch, impactNorm);
-                    cachedAudioSource.PlayOneShot(landSound, Mathf.Lerp(minLandVolume, maxLandVolume, impactNorm));
+                    cachedAudioSource.PlayOneShot(landSound, Mathf.Lerp(minLandVolume, maxLandVolume, impactNorm) *
+                        AudioManager.UnitySfxGain(AudioCategory.Movement));
                 }
 
                 // Phát thêm tiếng va chạm bề mặt qua FMOD theo đúng chất liệu đất/cỏ/gỗ/nước
@@ -185,7 +186,7 @@ public class FirstPersonHeadBob : MonoBehaviour
                 if (jumpSound != null && cachedAudioSource != null)
                 {
                     cachedAudioSource.pitch = Random.Range(0.96f, 1.04f);
-                    cachedAudioSource.PlayOneShot(jumpSound, 0.9f);
+                    cachedAudioSource.PlayOneShot(jumpSound, 0.9f * AudioManager.UnitySfxGain(AudioCategory.Movement));
                 }
             }
 
@@ -235,7 +236,8 @@ public class FirstPersonHeadBob : MonoBehaviour
         }
         CurrentSurfaceName = surfaceLabel;
 
-        if (footstepsound.IsNull) return;
+        float gain = AudioManager.CategoryGain(AudioCategory.Movement);
+        if (footstepsound.IsNull || gain <= 0f) return;
 
         // Bước 3: Tạo EventInstance 3D tại vị trí nhân vật, truyền tham số Surface + Volume/Pitch rồi phát
         EventInstance footstepInst = RuntimeManager.CreateInstance(footstepsound);
@@ -244,17 +246,17 @@ public class FirstPersonHeadBob : MonoBehaviour
 
         if (isLanding)
         {
-            footstepInst.setVolume(Mathf.Lerp(0.7f, 1.55f, impactIntensity));
+            footstepInst.setVolume(gain * Mathf.Lerp(0.7f, 1.55f, impactIntensity));
             footstepInst.setPitch(Mathf.Lerp(1.06f, 0.78f, impactIntensity));
         }
         else if (character != null && character.IsSprinting)
         {
-            footstepInst.setVolume(sprintVolume);
+            footstepInst.setVolume(gain * sprintVolume);
             footstepInst.setPitch(Random.Range(sprintPitchRange.x, sprintPitchRange.y));
         }
         else
         {
-            footstepInst.setVolume(walkVolume);
+            footstepInst.setVolume(gain * walkVolume);
             footstepInst.setPitch(Random.Range(walkPitchRange.x, walkPitchRange.y));
         }
 

@@ -1,6 +1,7 @@
 using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
+using System.Collections.Generic;
 
 [DefaultExecutionOrder(-100)]
 public class AudioManager : MonoBehaviour
@@ -15,6 +16,9 @@ public class AudioManager : MonoBehaviour
     private AudioChannel sfx;
     private bool playerDead;
     private bool inMainMenu;
+    private float nextShortDuckKey = float.NegativeInfinity;
+    private readonly Dictionary<AudioCategory, (float volume, bool muted)> categories = new();
+    private readonly Dictionary<AudioSource, float> environmentSources = new();
 
     public event System.Action OnVolumeChanged;
 
@@ -53,12 +57,19 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         bgm = new AudioChannel("BGM", defaultBgmVolume);
         sfx = new AudioChannel("SFX", defaultSfxVolume);
+        LoadCategories();
     }
 
     private void Start()
     {
         if (Instance != this) return;
         if (autoFixDuplicateAudioListeners) FixDuplicateAudioListeners();
+        foreach (var source in FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (source.clip != null && source.clip.name.EndsWith("www_tiengdong_com") &&
+                source.GetComponent<Weapon>() == null)
+                environmentSources[source] = source.volume;
+        }
         ApplyAllVolumes();
     }
 
@@ -90,6 +101,7 @@ public class AudioManager : MonoBehaviour
     {
         sfx.SetVolume(volume, inMainMenu);
         sfx.SetPaused(inMainMenu);
+        ApplyEnvironmentVolume();
         OnVolumeChanged?.Invoke();
     }
 
@@ -97,6 +109,7 @@ public class AudioManager : MonoBehaviour
     {
         sfx.SetMuted(muted, inMainMenu);
         sfx.SetPaused(inMainMenu);
+        ApplyEnvironmentVolume();
         OnVolumeChanged?.Invoke();
     }
 
@@ -118,10 +131,97 @@ public class AudioManager : MonoBehaviour
 
     public void ApplyAllVolumes()
     {
+        bgm.Trim = CategoryGain(AudioCategory.GameMusic);
         bgm.Apply(playerDead || inMainMenu, inMainMenu);
         sfx.Apply(inMainMenu, inMainMenu);
+        ApplyEnvironmentVolume();
         OnVolumeChanged?.Invoke();
     }
+
+    public float GetCategoryVolume(AudioCategory category) => categories[category].volume;
+    public bool IsCategoryMuted(AudioCategory category) => categories[category].muted;
+
+    public void SetCategoryVolume(AudioCategory category, float volume)
+    {
+        if (volume <= 0f) SetCategoryMuted(category, true);
+        else SaveCategory(category, Mathf.Clamp01(volume), false);
+    }
+
+    public void SetCategoryMuted(AudioCategory category, bool muted) =>
+        SaveCategory(category, GetCategoryVolume(category), muted);
+
+    public static float CategoryGain(AudioCategory category)
+    {
+        if (Instance == null) return 1f;
+        var setting = Instance.categories[category];
+        return setting.muted ? 0f : setting.volume;
+    }
+
+    public static float UnitySfxGain(AudioCategory category)
+    {
+        var audio = Instance;
+        if (audio == null) return 1f;
+        return audio.IsSfxMuted ? 0f : audio.CurrentSfxVolume * CategoryGain(category);
+    }
+
+    public static void KeyBgmFromUnity(float gain, bool sustained = false)
+    {
+        var audio = Instance;
+        if (audio == null || audio.inMainMenu || audio.IsSfxMuted || gain <= 0.001f) return;
+
+        // The key event is silent at the output. Its signal reaches the BGM compressor before the fader.
+        if (!sustained && Time.unscaledTime < audio.nextShortDuckKey) return;
+        string path = sustained ? "event:/Mix Control/Duck Result" : "event:/Mix Control/Duck Short";
+        if (RuntimeManager.StudioSystem.getEvent(path, out var description) != FMOD.RESULT.OK ||
+            description.createInstance(out var key) != FMOD.RESULT.OK) return;
+
+        if (!sustained) audio.nextShortDuckKey = Time.unscaledTime + 0.12f;
+        key.setVolume(Mathf.Clamp01(gain));
+        key.start();
+        key.release();
+    }
+
+    public static void PlayFmod(EventReference sound, AudioCategory category, GameObject host, bool attach = false)
+    {
+        float gain = CategoryGain(category);
+        if (sound.IsNull || gain <= 0f) return;
+        var instance = RuntimeManager.CreateInstance(sound);
+        instance.set3DAttributes(RuntimeUtils.To3DAttributes(host));
+        if (attach) RuntimeManager.AttachInstanceToGameObject(instance, host);
+        instance.setVolume(gain);
+        instance.start();
+        instance.release();
+    }
+
+    private void ApplyEnvironmentVolume()
+    {
+        float gain = UnitySfxGain(AudioCategory.Environment);
+        foreach (var (source, baseVolume) in environmentSources)
+            if (source != null) source.volume = baseVolume * gain;
+    }
+
+    private void LoadCategories()
+    {
+        foreach (AudioCategory category in System.Enum.GetValues(typeof(AudioCategory)))
+        {
+            string key = CategoryKey(category);
+            float volume = Mathf.Clamp01(PlayerPrefs.GetFloat(key, 1f));
+            bool muted = volume <= 0f || PlayerPrefs.GetInt(key + "_Mute", 0) == 1;
+            categories[category] = (volume > 0f ? volume : 1f, muted);
+        }
+    }
+
+    private void SaveCategory(AudioCategory category, float volume, bool muted)
+    {
+        categories[category] = (volume, muted);
+        string key = CategoryKey(category);
+        PlayerPrefs.SetFloat(key, volume);
+        PlayerPrefs.SetInt(key + "_Mute", muted ? 1 : 0);
+        PlayerPrefs.Save();
+        ApplyAllVolumes();
+    }
+
+    private static string CategoryKey(AudioCategory category) => $"Setting_Audio_{category}";
 
     [ContextMenu("Reset All Audio Settings To Default")]
     public void ResetToDefault()
@@ -130,6 +230,7 @@ public class AudioManager : MonoBehaviour
         if (!Application.isPlaying) return;
         bgm = new AudioChannel("BGM", defaultBgmVolume);
         sfx = new AudioChannel("SFX", defaultSfxVolume);
+        LoadCategories();
         ApplyAllVolumes();
     }
 
@@ -137,6 +238,12 @@ public class AudioManager : MonoBehaviour
     {
         AudioChannel.ClearSettings("BGM");
         AudioChannel.ClearSettings("SFX");
+        foreach (AudioCategory category in System.Enum.GetValues(typeof(AudioCategory)))
+        {
+            string key = CategoryKey(category);
+            PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.DeleteKey(key + "_Mute");
+        }
         PlayerPrefs.Save();
     }
 
@@ -166,6 +273,7 @@ public class AudioManager : MonoBehaviour
 
         public float Volume => Muted ? MinVolume : lastVolume;
         public bool Muted { get; private set; }
+        public float Trim { get; set; } = 1f;
 
         public AudioChannel(string name, float defaultVolume)
         {
@@ -219,7 +327,7 @@ public class AudioManager : MonoBehaviour
             }
             bus.setPaused(pauseBus);
             bus.setMute(Muted || forceMute);
-            bus.setVolume(Volume);
+            bus.setVolume(Volume * Trim);
         }
     }
 }

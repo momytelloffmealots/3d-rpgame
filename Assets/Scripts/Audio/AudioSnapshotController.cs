@@ -38,6 +38,8 @@ public class AudioSnapshotController : MonoBehaviour
     private bool isPaused;
     private bool isSlowMotion;
     private float healthPercent = 100f;
+    private float heartbeatGain;
+    private AudioManager audioManager;
     private string activeReverbPath;
     private readonly List<AudioReverbZoneTrigger> activeReverbZones = new();
 
@@ -68,7 +70,10 @@ public class AudioSnapshotController : MonoBehaviour
             try
             {
                 healthInstance = RuntimeManager.CreateInstance(healthEventPath);
-                healthInstance.setVolume(heartbeatVolume);
+                heartbeatGain = heartbeatVolume;
+                audioManager = AudioManager.GetOrCreate();
+                audioManager.OnVolumeChanged += ApplyHeartbeatVolume;
+                ApplyHeartbeatVolume();
                 healthInstance.setParameterByName("Health", healthPercent);
                 healthInstance.start();
             }
@@ -180,10 +185,17 @@ public class AudioSnapshotController : MonoBehaviour
             float lowSeverity = (!isDead && healthPercent < 25f)
                 ? Mathf.Clamp01(1f - (healthPercent / 25f))
                 : 0f;
-            healthInstance.setVolume(Mathf.Lerp(heartbeatVolume * 0.85f, heartbeatVolume, lowSeverity));
+            heartbeatGain = Mathf.Lerp(heartbeatVolume * 0.85f, heartbeatVolume, lowSeverity);
+            ApplyHeartbeatVolume();
             healthInstance.setPitch(Mathf.Lerp(1f, heartbeatMaxPitch, lowSeverity));
             healthInstance.setParameterByName("Health", healthPercent);
         }
+    }
+
+    private void ApplyHeartbeatVolume()
+    {
+        if (healthInstance.isValid())
+            healthInstance.setVolume(heartbeatGain * AudioManager.CategoryGain(AudioCategory.Player));
     }
 
     private void SetSnapshotActive(ref EventInstance instance, string snapshotPath, bool active)
@@ -219,6 +231,7 @@ public class AudioSnapshotController : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (audioManager != null) audioManager.OnVolumeChanged -= ApplyHeartbeatVolume;
         ReleaseInstance(ref pauseSnapshot, FMOD.Studio.STOP_MODE.IMMEDIATE);
         ReleaseInstance(ref healthInstance, FMOD.Studio.STOP_MODE.IMMEDIATE);
         ReleaseInstance(ref slowMotionSnapshot, FMOD.Studio.STOP_MODE.IMMEDIATE);
