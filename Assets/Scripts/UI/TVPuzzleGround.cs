@@ -6,6 +6,7 @@ public sealed class TVPuzzleGround : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
+        // Báo Rigidbody vừa chạm sàn cho LandBlock để lọc đúng khối và kích hoạt tiếng BlockLand.
         if (collision.rigidbody != null)
             OnBodyLanded?.Invoke(collision.rigidbody);
     }

@@ -69,12 +69,14 @@ public class AudioSnapshotController : MonoBehaviour
         {
             try
             {
+                // Giữ một event nhịp tim chạy xuyên suốt để cập nhật tham số Health mỗi lần máu thay đổi.
                 healthInstance = RuntimeManager.CreateInstance(healthEventPath);
                 heartbeatGain = heartbeatVolume;
                 audioManager = AudioManager.GetOrCreate();
                 audioManager.OnVolumeChanged += ApplyHeartbeatVolume;
                 ApplyHeartbeatVolume();
                 healthInstance.setParameterByName("Health", healthPercent);
+                // FMOD chạy event Health ở nền. Tham số Health quyết định lúc nào nghe thấy nhịp tim.
                 healthInstance.start();
             }
             catch (System.Exception e)
@@ -88,6 +90,7 @@ public class AudioSnapshotController : MonoBehaviour
     {
         if (enableSlowMotionKey && GameFlowManager.IsPlaying && Input.GetKeyDown(slowMotionKey))
         {
+            // Phím slow motion gọi chuyển trạng thái, từ đó bật hoặc tắt snapshot Slow-Motion.
             ToggleSlowMotion();
         }
     }
@@ -152,6 +155,7 @@ public class AudioSnapshotController : MonoBehaviour
         }
     }
 
+    // Khi các vùng vang chồng lên nhau, ưu tiên vùng vào sau cùng. Rời vùng đó sẽ trở lại vùng trước.
     private void RefreshReverbSnapshot()
     {
         string targetPath = activeReverbZones.Count > 0
@@ -208,6 +212,7 @@ public class AudioSnapshotController : MonoBehaviour
             try
             {
                 instance = RuntimeManager.CreateInstance(snapshotPath);
+                // Lệnh FMOD kích hoạt snapshot đã chọn. Nhánh tắt bên dưới dừng và giải phóng instance.
                 instance.start();
             }
             catch (System.Exception e)
@@ -221,6 +226,7 @@ public class AudioSnapshotController : MonoBehaviour
         }
     }
 
+    // Dừng hiệu ứng, trả instance cho FMOD rồi xóa handle để lần bật tiếp theo tạo instance mới.
     private void ReleaseInstance(ref EventInstance instance, FMOD.Studio.STOP_MODE stopMode)
     {
         if (!instance.isValid()) return;

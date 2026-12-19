@@ -2,37 +2,26 @@ using System;
 using System.Collections;
 using UnityEngine;
 using FMODUnity;
+using FMOD.Studio;
 using HealthSystem;
 
 /// <summary>
 /// Hệ thống máu của người chơi (Player Health).
 /// Kế thừa từ Health để tương thích hoàn toàn với Easy Weapons (Weapon, Projectile, Explosion).
-/// Hỗ trợ: FMOD Sound (Hurt/Die), Fallback Audio, Death Camera, Respawn, Debug hotkeys.
+/// Hỗ trợ: FMOD Sound (tiếng tử trận và phản ứng theo sát thương), Death Camera, Respawn, Debug hotkeys.
 /// </summary>
 public class PlayerHealth : Health
 {
     [Header("=== FMOD AUDIO (PLACEHOLDERS) ===")]
-    [Tooltip("Kéo FMOD Event cho Hurt Sound vào đây (ví dụ: event:/Character/Player Hurt)")]
-    public EventReference hurtSoundFMOD;
-
     [Tooltip("Kéo FMOD Event cho Die Sound vào đây (ví dụ: event:/Character/Player Die)")]
     public EventReference dieSoundFMOD;
 
-    [Header("=== UNITY AUDIO FALLBACK ===")]
-    [Tooltip("AudioClip phát dự phòng nếu chưa gán FMOD Event")]
-    public AudioClip hurtSoundFallback;
-    [Tooltip("AudioClip phát dự phòng nếu chưa gán FMOD Event")]
-    public AudioClip dieSoundFallback;
-    [Tooltip("Cooldown giữa các lần phát hurt sound (tránh spam khi trúng đòn liên tục)")]
-    public float hurtSoundCooldown = 0.15f;
+    [Tooltip("Giọng đau phát cùng với tiếng phản ứng theo mức sát thương")]
+    public EventReference hurtSoundFMOD;
 
-    [Header("=== EXPLOSION DAMAGE AUDIO (3 MỨC THEO MÁU MẤT) ===")]
-    public float mediumExplosionDamageThreshold = 20f;
-    public float heavyExplosionDamageThreshold = 50f;
-    public AudioClip explosionHitLightClip;
-    public AudioClip explosionHitMediumClip;
-    public AudioClip explosionHitHeavyClip;
-    [Range(0f, 1.5f)] public float explosionDamageAudioVolume = 1.15f;
+    [Header("=== DAMAGE REACTION AUDIO (3 MỨC THEO SÁT THƯƠNG) ===")]
+    [UnityEngine.Serialization.FormerlySerializedAs("explosionDamageAudioVolume")]
+    [Range(0f, 1.5f)] public float damageReactionVolume = 1.15f;
 
     [Header("=== BACKGROUND MUSIC CONTROL ===")]
     [Tooltip("Tắt BGM sau tiếng tử trận và bật lại khi hồi sinh")]
@@ -54,11 +43,6 @@ public class PlayerHealth : Health
     public event Action OnRespawnEvent;
 
     // Internal references
-    private AudioSource audioSource;
-    private AudioSource explosionReactionSource;
-    private AudioClip runtimeExpLight;
-    private AudioClip runtimeExpMedium;
-    private AudioClip runtimeExpHeavy;
     private readonly System.Collections.Generic.List<Behaviour> suspendedControls = new();
     private Transform cameraTransform;
 
@@ -68,13 +52,12 @@ public class PlayerHealth : Health
     private Quaternion cameraInitialLocalRot;
 
     public float LastDamageIntensity { get; private set; }
-    public string LastExplosionTier { get; private set; } = "None";
-    public float LastExplosionDamage { get; private set; }
-    private float lastHurtSoundTime = -1f;
+    public float LastDamageReactionAmount { get; private set; }
     private Coroutine deathCameraCoroutine;
-    private Coroutine explosionVoiceCoroutine;
+    private Coroutine damageVoiceCoroutine;
     private Coroutine stopMusicCoroutine;
-    private const float ExplosionVoiceDelay = 0.25f;
+    private const float DamageVoiceDelay = 0.25f;
+    private bool warnedMissingDamageReaction;
 
     public override void Start()
     {
@@ -91,17 +74,6 @@ public class PlayerHealth : Health
             cameraInitialLocalPos = cameraTransform.localPosition;
             cameraInitialLocalRot = cameraTransform.localRotation;
         }
-
-        // Đảm bảo có AudioSource dự phòng
-        audioSource = GetComponent<AudioSource>();
-        if (audioSource == null)
-        {
-            audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.playOnAwake = false;
-            audioSource.spatialBlend = 0f; // 2D cho âm thanh của chính người chơi
-        }
-
-        SetupExplosionAudio();
 
         // Báo cho UI lượng máu ban đầu & đồng bộ FMOD Health Snapshot
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
@@ -171,26 +143,17 @@ public class PlayerHealth : Health
         // Gọi sự kiện & cập nhật FMOD Health (nếu < 25% sẽ tự bật nhịp tim + Health Low snapshot)
         OnDamageTaken?.Invoke(damage, source);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        // Báo trước đòn chí mạng để FMOD tắt nhịp tim ngay khi máu về 0 và nhân vật có thể chết.
         AudioSnapshotController.Instance?.UpdatePlayerHealth(currentHealth, maxHealth, currentHealth <= 0 && canDie);
 
-        if (source == DamageSource.Explosion)
-        {
-            PlayExplosionDamageSound(damage);
-        }
+        // Âm phản ứng và giọng bị thương dùng lượng sát thương của từng đòn, bất kể nguồn.
+        PlayDamageReactionSound(damage);
+        PlayHurtSound(damage);
 
         if (currentHealth <= 0 && canDie)
-        {
-            Die(source == DamageSource.Explosion);
-        }
-        else if (source == DamageSource.Explosion)
-        {
-            QueueExplosionVoice(false, impactIntensity);
-        }
-        else
-        {
-            PlayHurtSound(impactIntensity);
-        }
+            Die(true);
     }
+
 
     /// <summary>
     /// Hồi máu cho người chơi
@@ -213,7 +176,7 @@ public class PlayerHealth : Health
     /// </summary>
     public override void Die() => Die(false);
 
-    private void Die(bool fromExplosion)
+    private void Die(bool afterDamageReaction)
     {
         if (dead) return;
         if (GameFlowManager.Instance != null)
@@ -225,7 +188,7 @@ public class PlayerHealth : Health
         Debug.Log("[PlayerHealth] Người chơi ĐÃ TỬ TRẬN!");
 
         // Phát âm thanh khi chết & tắt nhịp tim Low-Health
-        if (fromExplosion) QueueExplosionVoice(true);
+        if (afterDamageReaction) damageVoiceCoroutine = StartCoroutine(PlayDeathVoiceAfterReaction());
         else PlayDieSound();
         AudioSnapshotController.Instance?.UpdatePlayerHealth(currentHealth, maxHealth, true);
 
@@ -372,250 +335,89 @@ public class PlayerHealth : Health
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    private void PlayHurtSound(float impactIntensity = 0.5f)
+    private IEnumerator PlayDeathVoiceAfterReaction()
     {
-        if (AudioManager.Instance != null && AudioManager.Instance.IsSfxMuted) return;
-        // Chống phát dồn dập khi trúng nhiều viên đạn liên tiếp
-        if (Time.time < lastHurtSoundTime + hurtSoundCooldown)
-            return;
-        lastHurtSoundTime = Time.time;
-
-        float volume = Mathf.Lerp(0.65f, 1.5f, impactIntensity);
-        float pitch = Mathf.Lerp(1.08f, 0.84f, impactIntensity);
-
-        if (!hurtSoundFMOD.IsNull)
-        {
-            PlayScaledFMODEvent(hurtSoundFMOD.Guid, volume * AudioManager.CategoryGain(AudioCategory.Player), pitch);
-            return;
-        }
-
-        if (hurtSoundFallback != null && audioSource != null)
-        {
-            audioSource.pitch = pitch;
-            float gain = volume * AudioManager.UnitySfxGain(AudioCategory.Player);
-            audioSource.PlayOneShot(hurtSoundFallback, gain);
-            AudioManager.KeyBgmFromUnity(gain);
-            return;
-        }
-
-        // Nếu chưa gán Inspector, tự dùng Event Hurt có sẵn trong FMOD Bank
-        try
-        {
-            var inst = RuntimeManager.CreateInstance("event:/Character/Player/Hurt");
-            inst.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
-            inst.setVolume(volume * AudioManager.CategoryGain(AudioCategory.Player));
-            inst.setPitch(pitch);
-            inst.start();
-            inst.release();
-        }
-        catch
-        {
-            Debug.Log("[PlayerHealth] >> HURT SOUND TRIGGERED (Chưa gán FMOD Event hoặc Fallback Clip)");
-        }
-    }
-
-    private void QueueExplosionVoice(bool fatal, float impactIntensity = 0f)
-    {
-        if (explosionVoiceCoroutine != null) StopCoroutine(explosionVoiceCoroutine);
-        explosionVoiceCoroutine = StartCoroutine(PlayExplosionVoice(fatal, impactIntensity));
-    }
-
-    private IEnumerator PlayExplosionVoice(bool fatal, float impactIntensity)
-    {
-        yield return new WaitForSeconds(ExplosionVoiceDelay);
-        explosionVoiceCoroutine = null;
-        if (dead != fatal) yield break;
-
-        if (fatal) PlayDieSound();
-        else PlayHurtSound(impactIntensity);
+        yield return new WaitForSeconds(DamageVoiceDelay);
+        damageVoiceCoroutine = null;
+        // Sau lớp âm phản ứng của đòn gây chết, phát thêm tiếng tử trận nếu người chơi vẫn đang chết.
+        if (dead) PlayDieSound();
     }
 
     private IEnumerator StopMusicAfterDeathCue()
     {
-        yield return new WaitForSeconds(ExplosionVoiceDelay + 1.25f);
+        yield return new WaitForSeconds(DamageVoiceDelay + 1.25f);
         stopMusicCoroutine = null;
+        // Kiểm tra lại sau thời gian chờ để tránh tắt nhạc nếu người chơi đã hồi sinh.
         if (dead) AudioManager.GetOrCreate().SetPlayerDead(true);
     }
 
-    private void PlayScaledFMODEvent(FMOD.GUID guid, float volume, float pitch)
+    private void PlayDamageReactionSound(float damage)
     {
-        var inst = RuntimeManager.CreateInstance(guid);
-        inst.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
-        inst.setVolume(volume);
-        inst.setPitch(pitch);
-        inst.start();
-        inst.release();
+        LastDamageReactionAmount = damage;
+
+        // Mức âm riêng của nhân vật. Bus FMOD xử lý mức SFX chung.
+        float volume = damageReactionVolume * AudioManager.CategoryGain(AudioCategory.Player);
+        if (volume <= 0.001f || (AudioManager.Instance != null && AudioManager.Instance.IsSfxMuted)) return;
+
+        // Dùng ID cố định của event để phát trực tiếp từ SFX.bank.
+        EventInstance reaction;
+        try
+        {
+            reaction = RuntimeManager.CreateInstance("{a020e5aa-79a3-4130-ad70-45342f71d0cd}");
+        }
+        catch (EventNotFoundException)
+        {
+            if (!warnedMissingDamageReaction)
+            {
+                warnedMissingDamageReaction = true;
+                Debug.LogWarning("Không tìm thấy FMOD Damage Reaction. Kiểm tra SFX.bank và vào lại Play Mode để nạp bank mới.", this);
+            }
+            return;
+        }
+
+        // Làm tròn xuống để 19,9 và 49,9 vẫn nằm đúng khoảng trong sheet Damage.
+        reaction.setParameterByName("Damage", Mathf.Floor(damage), ignoreseekspeed: true);
+        reaction.setVolume(volume);
+        // FMOD phát đúng clip theo vùng Damage đã nhận trước khi gọi start.
+        reaction.start();
+        reaction.release();
     }
 
-    private void SetupExplosionAudio()
+    private void PlayHurtSound(float damage)
     {
-        var child = transform.Find("ExplosionReactionSFX");
-        GameObject host = child != null ? child.gameObject : new GameObject("ExplosionReactionSFX");
-        host.transform.SetParent(transform, false);
-        explosionReactionSource = host.GetComponent<AudioSource>();
-        if (explosionReactionSource == null) explosionReactionSource = host.AddComponent<AudioSource>();
-        explosionReactionSource.playOnAwake = false;
-        explosionReactionSource.loop = false;
-        explosionReactionSource.spatialBlend = 0f;
+        float intensity = Mathf.Clamp01(damage / Mathf.Max(1f, maxHealth));
+        float volume = Mathf.Lerp(0.65f, 1.5f, intensity);
+        float pitch = Mathf.Lerp(1.08f, 0.84f, intensity);
 
-        if (explosionHitLightClip == null) runtimeExpLight = CreateExplosionLightClip();
-        if (explosionHitMediumClip == null) runtimeExpMedium = CreateExplosionMediumClip();
-        if (explosionHitHeavyClip == null) runtimeExpHeavy = CreateExplosionHeavyClip();
-    }
-
-    private void OnDestroy()
-    {
-        if (runtimeExpLight != null) Destroy(runtimeExpLight);
-        if (runtimeExpMedium != null) Destroy(runtimeExpMedium);
-        if (runtimeExpHeavy != null) Destroy(runtimeExpHeavy);
-    }
-
-    private void PlayExplosionDamageSound(float damage)
-    {
-        if (explosionReactionSource == null) SetupExplosionAudio();
-
-        AudioClip clip;
-        float tierGain;
-        if (damage >= heavyExplosionDamageThreshold)
-        {
-            LastExplosionTier = "Heavy (Ù tai)";
-            clip = explosionHitHeavyClip != null ? explosionHitHeavyClip : runtimeExpHeavy;
-            tierGain = 1.0f;
-        }
-        else if (damage >= mediumExplosionDamageThreshold)
-        {
-            LastExplosionTier = "Medium (Chấn động)";
-            clip = explosionHitMediumClip != null ? explosionHitMediumClip : runtimeExpMedium;
-            tierGain = 0.9f;
-        }
-        else
-        {
-            LastExplosionTier = "Light (Xây xát)";
-            clip = explosionHitLightClip != null ? explosionHitLightClip : runtimeExpLight;
-            tierGain = 0.78f;
-        }
-        LastExplosionDamage = damage;
-
-        float sfxScale = AudioManager.UnitySfxGain(AudioCategory.Explosions);
-        float vol = explosionDamageAudioVolume * tierGain * sfxScale;
-        if (clip == null || explosionReactionSource == null || vol <= 0.001f) return;
-
-        explosionReactionSource.PlayOneShot(clip, vol);
-    }
-
-    private static AudioClip CreateExplosionLightClip()
-    {
-        const int rate = 24000;
-        const float duration = 0.35f;
-        int n = Mathf.RoundToInt(rate * duration);
-        var samples = new float[n];
-        uint seed = 0x1234567u;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            seed = seed * 1664525u + 1013904223u;
-            float noise = ((seed >> 16) / 32768f) - 1f;
-            float thump = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(130f, 60f, t / duration) * t) * Mathf.Exp(-14f * t);
-            float crackle = noise * Mathf.Exp(-20f * t) * 0.32f;
-            samples[i] = Mathf.Clamp((thump * 0.65f + crackle) * 0.85f, -0.95f, 0.95f);
-        }
-        var clip = AudioClip.Create("ExplosionHit_Light", n, 1, rate, false);
-        clip.SetData(samples, 0);
-        return clip;
-    }
-
-    private static AudioClip CreateExplosionMediumClip()
-    {
-        const int rate = 24000;
-        const float duration = 0.95f;
-        int n = Mathf.RoundToInt(rate * duration);
-        var samples = new float[n];
-        uint seed = 0x7654321u;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            seed = seed * 1664525u + 1013904223u;
-            float noise = ((seed >> 16) / 32768f) - 1f;
-            float freq = Mathf.Lerp(95f, 42f, Mathf.Clamp01(t * 2.4f));
-            float thump = Mathf.Sin(2f * Mathf.PI * freq * t) * Mathf.Exp(-6.5f * t);
-            float whoosh = noise * Mathf.Exp(-7.5f * t) * 0.35f;
-            float softRing = Mathf.Sin(2f * Mathf.PI * 2450f * t) * Mathf.Min(t * 16f, 1f) * Mathf.Exp(-3.4f * t) * 0.14f;
-            samples[i] = Mathf.Clamp(thump * 0.78f + whoosh + softRing, -0.95f, 0.95f);
-        }
-        var clip = AudioClip.Create("ExplosionHit_Medium", n, 1, rate, false);
-        clip.SetData(samples, 0);
-        return clip;
-    }
-
-    private static AudioClip CreateExplosionHeavyClip()
-    {
-        const int rate = 24000;
-        const float duration = 2.6f;
-        int n = Mathf.RoundToInt(rate * duration);
-        var samples = new float[n];
-        uint seed = 0x9E3779B9u;
-        for (int i = 0; i < n; i++)
-        {
-            float t = i / (float)rate;
-            seed = seed * 1664525u + 1013904223u;
-            float noise = ((seed >> 16) / 32768f) - 1f;
-            float bassFreq = Mathf.Lerp(110f, 32f, Mathf.Clamp01(t * 2.2f));
-            float slam = Mathf.Sin(2f * Mathf.PI * bassFreq * t) * Mathf.Exp(-4.2f * t) * 0.85f;
-            float blastNoise = noise * Mathf.Exp(-6.0f * t) * 0.42f;
-            float ringEnv = Mathf.Min(t * 10f, 1f) * Mathf.Exp(-1.15f * Mathf.Max(0f, t - 0.08f));
-            float tinnitus = (0.72f * Mathf.Sin(2f * Mathf.PI * 3500f * t) + 0.28f * Mathf.Sin(2f * Mathf.PI * 3518f * t)) * ringEnv * 0.32f;
-            samples[i] = Mathf.Clamp(slam + blastNoise + tinnitus, -0.95f, 0.95f);
-        }
-        var clip = AudioClip.Create("ExplosionHit_Heavy", n, 1, rate, false);
-        clip.SetData(samples, 0);
-        return clip;
+        // Phát cùng lượt với Damage Reaction. Hai event điều khiển hai lớp tiếng riêng.
+        PlayPlayerVoice(hurtSoundFMOD, "{ac8f5cba-a1c8-40b1-8d64-b648138c576e}", volume, pitch);
     }
 
     private void PlayDieSound()
     {
-        if (AudioManager.Instance != null && AudioManager.Instance.IsSfxMuted) return;
-        if (!dieSoundFMOD.IsNull)
-        {
-            AudioManager.PlayFmod(dieSoundFMOD, AudioCategory.Player, gameObject);
-            return;
-        }
-        if (dieSoundFallback != null && audioSource != null)
-        {
-            float gain = AudioManager.UnitySfxGain(AudioCategory.Player);
-            audioSource.PlayOneShot(dieSoundFallback, gain);
-            AudioManager.KeyBgmFromUnity(gain, sustained: true);
-            return;
-        }
-        try
-        {
-            var inst = RuntimeManager.CreateInstance("event:/Character/Player/Death");
-            inst.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
-            inst.setVolume(AudioManager.CategoryGain(AudioCategory.Player));
-            inst.start();
-            inst.release();
-        }
-        catch
-        {
-            Debug.Log("[PlayerHealth] >> DIE SOUND TRIGGERED (Chưa gán FMOD Event hoặc Fallback Clip)");
-        }
+        PlayPlayerVoice(dieSoundFMOD, "event:/Character/Player/Death");
     }
 
-    private void PlayFMODOrFallback(EventReference fmodEvent, AudioClip fallbackClip, string label)
+    private void PlayPlayerVoice(EventReference voice, string defaultEvent, float volume = 1f, float pitch = 1f)
     {
-        // 1. Ưu tiên phát FMOD Event ở tọa độ 3D của nhân vật
-        if (!fmodEvent.IsNull)
+        if (AudioManager.Instance != null && AudioManager.Instance.IsSfxMuted) return;
+
+        EventInstance instance;
+        try
         {
-            RuntimeManager.PlayOneShot(fmodEvent, transform.position);
+            instance = voice.IsNull ? RuntimeManager.CreateInstance(defaultEvent) : RuntimeManager.CreateInstance(voice);
         }
-        // 2. Dự phòng AudioClip của Unity nếu chưa gán FMOD Event
-        else if (fallbackClip != null && audioSource != null)
+        catch (EventNotFoundException error)
         {
-            audioSource.PlayOneShot(fallbackClip);
+            Debug.LogWarning(error.Message, this);
+            return;
         }
-        // 3. Log hướng dẫn nếu thiếu cả hai
-        else
-        {
-            Debug.Log($"[PlayerHealth] >> {label} SOUND TRIGGERED (Chưa gán FMOD Event hoặc Fallback Clip)");
-        }
+
+        instance.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
+        instance.setVolume(volume * AudioManager.CategoryGain(AudioCategory.Player));
+        instance.setPitch(pitch);
+        // Lệnh FMOD phát giọng Hurt hoặc Death sau khi đã chọn event và áp mức nhóm Player.
+        instance.start();
+        instance.release();
     }
 }

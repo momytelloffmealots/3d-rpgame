@@ -230,6 +230,7 @@ public class Weapon : MonoBehaviour
 	{
 		if (type == WeaponType.Raycast || type == WeaponType.Projectile)
 		{
+			// Nhấn Fire1 và đủ nhịp bắn mới gọi Fire hoặc Launch. Hai hàm này chọn tiếng bắn hay tiếng hết đạn.
 			if (fireTimer >= actualROF && canFire && Input.GetButton("Fire1"))
 			{
 				if (type == WeaponType.Raycast) Fire();
@@ -238,6 +239,7 @@ public class Weapon : MonoBehaviour
 		}
 		else if (type == WeaponType.Beam)
 		{
+			// Giữ Fire1 và súng tia chưa quá nhiệt thì gọi Beam để duy trì tia và âm đi cùng.
 			if (Input.GetButton("Fire1") && beamHeat <= maxBeamHeat && !coolingDown)
 			{
 				Beam();
@@ -251,6 +253,7 @@ public class Weapon : MonoBehaviour
 			else if (beamHeat <= maxBeamHeat * 0.5f) coolingDown = false;
 		}
 
+		// Nút Reload gọi cùng hàm nạp đạn với nhánh tự nạp. Tiếng nạp được gọi bên trong Reload.
 		if (Input.GetButtonDown("Reload"))
 		{
 			Reload();
@@ -308,6 +311,7 @@ public class Weapon : MonoBehaviour
 				// Pellets currently share this ray. Play one impact for the shot.
 				if (!playedImpact)
 				{
+					// Chuyển Collider và điểm trúng cho BulletImpactAudio để phát tiếng va chạm tại đúng vị trí.
 					BulletImpactAudio.Play(hit.collider, hit.point);
 					playedImpact = true;
 				}
@@ -333,6 +337,7 @@ public class Weapon : MonoBehaviour
 		}
 
 		SpawnMuzzleAndShellEffects();
+		// Gửi clip bắn sang PlayClip. Tiếng súng phát ngay khi bắn và gửi thêm tín hiệu hạ nhạc nền.
 		PlayClip(fireSound, duckBgm: true);
 	}
 
@@ -362,6 +367,7 @@ public class Weapon : MonoBehaviour
 		}
 
 		SpawnMuzzleAndShellEffects();
+		// Gửi clip bắn sang PlayClip. Tiếng súng phát ngay khi bắn và gửi thêm tín hiệu hạ nhạc nền.
 		PlayClip(fireSound, duckBgm: true);
 	}
 
@@ -418,10 +424,12 @@ public class Weapon : MonoBehaviour
 
 		if (cachedAudioSource != null && fireSound != null)
 		{
+			// Tính từ âm lượng gốc để tiếng súng tia không bị nhỏ dần qua từng khung hình.
 			cachedAudioSource.volume = sourceBaseVolume * AudioManager.UnitySfxGain(AudioCategory.Weapons);
 			if (!cachedAudioSource.isPlaying && cachedAudioSource.volume > 0f)
 			{
 				cachedAudioSource.clip = fireSound;
+				// Súng tia bắt đầu phát fireSound khi AudioSource chưa phát. StopBeam dừng nguồn này khi tia tắt.
 				cachedAudioSource.Play();
 			}
 			if (cachedAudioSource.isPlaying) AudioManager.KeyBgmFromUnity(cachedAudioSource.volume);
@@ -446,11 +454,13 @@ public class Weapon : MonoBehaviour
 	{
 		currentAmmo = ammoCapacity;
 		fireTimer = -reloadTime;
+		// Phát tiếng nạp sau khi cập nhật băng đạn và thời gian chờ.
 		PlayClip(reloadSound);
 	}
 
 	void DryFire()
 	{
+		// Khi cố bắn mà hết đạn, DryFire gửi clip tiếng cò sang PlayClip.
 		PlayClip(dryFireSound);
 	}
 
@@ -460,6 +470,7 @@ public class Weapon : MonoBehaviour
 		{
 			float gain = AudioManager.UnitySfxGain(AudioCategory.Weapons);
 			if (gain <= 0f) return;
+			// PlayOneShot cho phép các phát súng chồng tiếng. Nếu bật duckBgm, mỗi phát còn báo FMOD hạ nhạc nền.
 			cachedAudioSource.PlayOneShot(clip, gain);
 			if (duckBgm) AudioManager.KeyBgmFromUnity(gain * cachedAudioSource.volume);
 		}
@@ -476,6 +487,7 @@ public class Weapon : MonoBehaviour
 
 		if (spitShells && shell != null && shellSpitPosition != null)
 		{
+			// Sinh vỏ đạn vật lý. SurfaceInteractionAudio trên prefab phát tiếng sau khi vỏ va chạm.
 			GameObject shellGO = Instantiate(shell, shellSpitPosition.position, shellSpitPosition.rotation);
 			Rigidbody rb = shellGO.GetComponent<Rigidbody>();
 			if (rb != null)

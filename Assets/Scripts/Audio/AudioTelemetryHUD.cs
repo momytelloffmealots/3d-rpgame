@@ -81,6 +81,7 @@ public class AudioTelemetryHUD : MonoBehaviour
 
         if (RuntimeManager.IsInitialized)
         {
+            // Total gồm cả kênh ảo. Lấy Total trừ Real để biết bao nhiêu kênh đang được mô phỏng.
             RuntimeManager.CoreSystem.getChannelsPlaying(out fmodTotalChannels, out fmodRealChannels);
         }
     }
@@ -175,10 +176,10 @@ public class AudioTelemetryHUD : MonoBehaviour
         GUILayout.Label("<b>3. NHÂN VẬT & VA CHẠM VẬT LÝ</b>", headerStyle);
         GUILayout.Label($"• Di chuyển: {moveMode}  |  Bề mặt: <b>{surface}</b>", labelStyle);
         GUILayout.Label($"• Tiếp đất gần nhất: <b>{landSpd:F1} m/s</b> (Cường độ: <b>{landInt:F0}%</b>)", labelStyle);
-        string expInfo = playerHealth != null && playerHealth.LastExplosionDamage > 0f
-            ? $"{playerHealth.LastExplosionTier} (-{playerHealth.LastExplosionDamage:F0} HP)"
+        string damageReactionInfo = playerHealth != null && playerHealth.LastDamageReactionAmount > 0f
+            ? $"−{playerHealth.LastDamageReactionAmount:0.##} HP"
             : "Chưa có";
-        GUILayout.Label($"• Sát thương nổ: <b>{expInfo}</b>", labelStyle);
+        GUILayout.Label($"• Phản ứng sát thương: <b>{damageReactionInfo}</b>", labelStyle);
         GUILayout.Space(4);
 
         // 4. Thông số FMOD động

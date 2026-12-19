@@ -17,7 +17,9 @@ public class Explosion : MonoBehaviour
 
 	IEnumerator Start()
 	{
+		// Prefab có thể tự phát tiếng nổ bằng Play On Awake. Đoạn này áp mức Explosions cho các AudioSource trên prefab.
 		foreach (var source in GetComponentsInChildren<AudioSource>(true))
+			// Giữ chênh lệch âm lượng giữa các nguồn trên prefab rồi áp dụng mức chung của nhóm tiếng nổ.
 			source.volume *= AudioManager.UnitySfxGain(AudioCategory.Explosions);
 
 		yield return null;
@@ -39,6 +41,7 @@ public class Explosion : MonoBehaviour
 					if (hitHealth.Add(health))
 					{
 						float intensity = Mathf.Clamp01(damageAmount / Mathf.Max(1f, playerHealth.maxHealth));
+						// Sát thương vào người chơi kích hoạt thêm Damage Reaction và Hurt trong PlayerHealth.
 						playerHealth.TakeDamage(damageAmount, DamageSource.Explosion, intensity);
 					}
 				}

@@ -16,26 +16,21 @@ public class MenuAudioManager : MonoBehaviour
     public TMP_Text bgmValueText;
     public TMP_Text sfxValueText;
     private AudioManager audioManager;
-    private AudioSettingsTabs tabs;
 
     private void OnEnable()
     {
         if (bgmSlider != null)
         {
-            bgmSlider.minValue = 0f;
             bgmSlider.onValueChanged.AddListener(SetBGMVolume);
         }
         if (sfxSlider != null)
         {
-            sfxSlider.minValue = 0f;
             sfxSlider.onValueChanged.AddListener(SetSFXVolume);
         }
         if (muteBgmToggle != null) muteBgmToggle.onValueChanged.AddListener(ToggleMuteBGM);
         if (muteSfxToggle != null) muteSfxToggle.onValueChanged.AddListener(ToggleMuteSFX);
         audioManager = AudioManager.GetOrCreate();
-        if (Application.isPlaying && tabs == null && bgmSlider != null && sfxSlider != null &&
-            sfxSlider.transform.parent.parent.Find("Btn_Back") != null)
-            tabs = new AudioSettingsTabs(audioManager, bgmSlider, sfxSlider);
+        // Đăng ký khi mở giao diện và hủy ở OnDisable để mỗi lần chỉnh chỉ cập nhật một lượt.
         audioManager.OnVolumeChanged += OnAudioChanged;
         RefreshUIAndAudio();
     }
@@ -58,6 +53,7 @@ public class MenuAudioManager : MonoBehaviour
 
     private void SyncUI(AudioManager audio)
     {
+        // Cập nhật thanh trượt mà không gọi lại sự kiện kéo, tránh ghi ngược giá trị vào AudioManager.
         if (bgmSlider != null) bgmSlider.SetValueWithoutNotify(audio.IsBgmMuted ? 0f : audio.CurrentBgmVolume);
         if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(audio.IsSfxMuted ? 0f : audio.CurrentSfxVolume);
         if (muteBgmToggle != null) muteBgmToggle.SetIsOnWithoutNotify(audio.IsBgmMuted);
@@ -75,7 +71,6 @@ public class MenuAudioManager : MonoBehaviour
     private void OnAudioChanged()
     {
         SyncUI(audioManager);
-        tabs?.Refresh();
     }
 
     public void SetBGMVolume(float volume)

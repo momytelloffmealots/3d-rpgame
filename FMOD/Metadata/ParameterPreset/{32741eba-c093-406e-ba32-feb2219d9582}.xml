@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{32741eba-c093-406e-ba32-feb2219d9582}">
+		<property name="name">
+			<value>Damage</value>
+		</property>
+		<relationship name="folder">
+			<destination>{0c8bfb2a-0176-4c5c-93b8-21686ed85878}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{5b6a7ce9-a830-4a65-9a13-d6cae78bf00f}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{5b6a7ce9-a830-4a65-9a13-d6cae78bf00f}">
+		<property name="parameterType">
+			<value>1</value>
+		</property>
+		<property name="maximum">
+			<value>100</value>
+		</property>
+		<property name="isHeld">
+			<value>true</value>
+		</property>
+		<property name="isExposedRecursively">
+			<value>false</value>
+		</property>
+	</object>
+</objects>

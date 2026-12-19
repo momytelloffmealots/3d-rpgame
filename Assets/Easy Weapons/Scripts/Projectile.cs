@@ -63,6 +63,8 @@ public class Projectile : MonoBehaviour
 	{
 		Vector3 point = col.GetContact(0).point;
 		if (damageType == DamageType.Direct)
+			// Truyền điểm va chạm thật của viên đạn để phát âm tại bề mặt bị bắn.
+			// Viên đạn vật lý chạm vật thể thì báo điểm va chạm cho BulletImpactAudio.
 			BulletImpactAudio.Play(col.collider, point);
 
 		Explode(point);

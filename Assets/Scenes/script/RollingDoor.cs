@@ -28,6 +28,7 @@ public class RollingDoor : MonoBehaviour
     {
         isOpen = !isOpen;
 
+        // attach giúp nguồn âm đi theo cánh cửa trong suốt chuyển động lên hoặc xuống.
         AudioManager.PlayFmod(doorSoundEvent, AudioCategory.Environment, gameObject, attach: true);
 
         // Chạy hiệu ứng trượt

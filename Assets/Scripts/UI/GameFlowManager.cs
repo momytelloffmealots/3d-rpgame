@@ -190,7 +190,9 @@ public class GameFlowManager : MonoBehaviour
 
         float vol = resultSoundVolume * AudioManager.UnitySfxGain(AudioCategory.Interface);
         if (vol <= 0.001f) return;
+        // Phát clip thắng hoặc thua qua Unity. Nguồn dành riêng cho màn kết quả.
         resultSfxSource.PlayOneShot(clip, vol);
+        // Âm kết quả kéo dài nên dùng tín hiệu Duck Result để hạ nhạc nền trong lúc phát.
         AudioManager.KeyBgmFromUnity(vol, sustained: true);
     }
 
@@ -264,6 +266,7 @@ public class GameFlowManager : MonoBehaviour
         menuMusicSource.playOnAwake = false;
         menuMusicSource.loop = true;
         menuMusicSource.spatialBlend = 0f;
+        // Nhạc menu vẫn phải chạy khi AudioListener.pause đang tạm dừng các âm trong bản đồ.
         menuMusicSource.ignoreListenerPause = true;
         menuMusicSource.volume = 0f;
     }
@@ -287,6 +290,7 @@ public class GameFlowManager : MonoBehaviour
         AudioManager am = AudioManager.Instance;
         if (am == null) return 0.25f * menuMusicVolumeMultiplier;
         if (am.IsBgmMuted) return 0f;
+        // Mức nhạc menu kết hợp thanh BGM chung, hệ số trong Inspector và thanh riêng MenuMusic.
         return am.CurrentBgmVolume * menuMusicVolumeMultiplier * AudioManager.CategoryGain(AudioCategory.MenuMusic);
     }
 
@@ -316,6 +320,7 @@ public class GameFlowManager : MonoBehaviour
             {
                 menuMusicFadeFactor = 0f;
                 SyncMenuMusicVolume();
+                // Khi vào menu chính, Unity bắt đầu phát nhạc menu rồi tăng dần âm lượng bằng coroutine.
                 menuMusicSource.Play();
             }
             menuMusicFadeCoroutine = StartCoroutine(FadeMenuMusicRoutine(1f, stopWhenZero: false));
@@ -464,10 +469,12 @@ public class GameFlowManager : MonoBehaviour
         }
         Time.timeScale = (isMainMenu || isPaused) ? 0f : 1f;
         Time.fixedDeltaTime = 0.02f;
+        // Dòng này chỉ tạm dừng âm Unity. Hai lệnh FMOD bên dưới xử lý riêng menu chính và pause.
         AudioListener.pause = isMainMenu || isPaused;
 
         // Trong MainMenu: tạm dừng toàn bộ FMOD bus trong game và bật nhạc Main Menu riêng
         AudioManager.GetOrCreate().SetInMainMenu(isMainMenu);
+        // Đổi trạng thái pause của game cũng kích hoạt hoặc tắt snapshot Pause trong FMOD.
         AudioSnapshotController.Instance?.SetPaused(isPaused);
         UpdateMenuMusic(isMainMenu);
 
@@ -482,10 +489,12 @@ public class GameFlowManager : MonoBehaviour
             {
                 if (nextState == GameState.Victory)
                 {
+                    // Khi game vừa chuyển sang Victory, gọi phát tiếng thắng một lần.
                     PlayResultSound(isVictory: true);
                 }
                 else if (nextState == GameState.Dead || nextState == GameState.TVExpired)
                 {
+                    // Khi vừa chết hoặc hết giờ TV, gọi phát tiếng thua một lần.
                     PlayResultSound(isVictory: false);
                 }
             }

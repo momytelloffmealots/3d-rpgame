@@ -86,6 +86,7 @@ public class MenuButtonEffect : MonoBehaviour,
         isPointerInside = true;
         StartScaleAnimation(BounceAnimation());
         ApplyColor(hoverColor);
+        // Trỏ chuột vừa vào nút thì gửi clip hover cho PlaySound.
         PlaySound(hoverSound, hoverVolume);
     }
 
@@ -111,6 +112,7 @@ public class MenuButtonEffect : MonoBehaviour,
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        // Unity báo đã nhấp nút thì gửi clip click cho PlaySound.
         PlaySound(clickSound, clickVolume);
     }
 
@@ -130,6 +132,7 @@ public class MenuButtonEffect : MonoBehaviour,
         {
             float sfxScale = AudioManager.UnitySfxGain(AudioCategory.Interface);
             if (sfxScale <= 0.001f) return;
+            // Nguồn Unity thực sự phát clip sau khi đã tính mức nhóm Interface.
             audioSource.PlayOneShot(clip, volume * sfxScale);
         }
     }
@@ -138,6 +141,7 @@ public class MenuButtonEffect : MonoBehaviour,
     {
         if (audioSource != null)
         {
+            // Cho phép nghe tiếng nút ngay cả khi game đã tạm dừng âm thanh trong bản đồ.
             audioSource.ignoreListenerPause = true;
             return;
         }

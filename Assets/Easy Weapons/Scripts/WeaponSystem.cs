@@ -51,6 +51,7 @@ public class WeaponSystem : MonoBehaviour
             if (weapon != null) weapon.SetActive(weapon == weapons[index]);
         }
 
+        // Chỉ kích hoạt tiếng đổi súng khi thực sự đổi khẩu và đang ở trạng thái chơi.
         if (changedWeapon && GameFlowManager.IsPlaying) PlayEquipSound();
     }
 
@@ -69,7 +70,9 @@ public class WeaponSystem : MonoBehaviour
         }
 
         equipSound.set3DAttributes(RuntimeUtils.To3DAttributes(gameObject));
+        // Dùng lại event đổi súng và áp dụng mức WeaponSwitch hiện tại trước khi phát.
         equipSound.setVolume(gain);
+        // FMOD phát event đổi súng đã đặt âm lượng của nhóm WeaponSwitch.
         equipSound.start();
     }
 

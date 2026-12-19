@@ -64,6 +64,7 @@ public class AudioReverbZoneTrigger : MonoBehaviour
         if (!IsPlayerCollider(other)) return;
         playerInside = true;
         if (unityReverbZone != null) unityReverbZone.enabled = true;
+        // Trigger báo người chơi đã vào vùng. AudioSnapshotController chọn hiệu ứng vang cần bật.
         if (AudioSnapshotController.Instance != null)
         {
             AudioSnapshotController.Instance.EnterReverbZone(this);

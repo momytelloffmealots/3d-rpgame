@@ -81,6 +81,7 @@ public class TVController : MonoBehaviour
 
         if (!tvEvent.IsNull)
         {
+            // Giữ cùng một event 3D trên TV để đổi kênh và lọc âm ngay trong lúc phát.
             tvInstance = RuntimeManager.CreateInstance(tvEvent);
             RuntimeManager.AttachInstanceToGameObject(tvInstance, gameObject, GetComponent<Rigidbody>());
             UpdateTVState(shutdownIndex);
@@ -114,9 +115,11 @@ public class TVController : MonoBehaviour
             nextTickAt = Mathf.Min(nextTickAt, flow.RunElapsedTime + interval);
             if (flow.RunElapsedTime >= nextTickAt)
             {
+                // Tiếng tích tắc dùng AudioSource riêng nên cần tính cả mức SFX chung và mức Television.
                 float baseVol = AudioManager.UnitySfxGain(AudioCategory.Television);
                 float urgency = Mathf.InverseLerp(20f, 0f, flow.SecondsLeft);
                 tickSource.pitch = Mathf.Lerp(1f, timerCriticalMaxPitch, urgency);
+                // Đến nhịp đồng hồ thì Unity phát một tiếng tích tắc. Urgency làm tiếng gắt hơn khi gần hết giờ.
                 tickSource.PlayOneShot(tickClip, baseVol * Mathf.Lerp(1f, 1.35f, urgency));
                 if (CanInteract)
                     AudioManager.KeyBgmFromUnity(baseVol * 0.65f);
@@ -145,18 +148,28 @@ public class TVController : MonoBehaviour
         return Mathf.Lerp(timerCriticalInterval, timerUrgentInterval, urgentT);
     }
 
-    // Two short pulses make the timer distinguishable from TV channels and footsteps.
     private static AudioClip CreateTickClip()
     {
-        const int rate = 24000;
-        const int pulseSpacing = 2400;
+        const int rate = 24000;          // Unity phát 24.000 mẫu mỗi giây.
+        const int pulseSpacing = 2400;   // Hai tiếng tích bắt đầu cách nhau 0,1 giây.
+        const int tickSamples = 960;     // Mỗi tiếng tích dài 40 ms (960 / 24.000 giây).
+        const float frequencyHz = 1450f; // Sóng sin dao động 1.450 vòng mỗi giây.
+
+        // Mảng chứa hai đoạn 0,1 giây. Các mẫu chưa ghi bằng 0, tạo khoảng lặng.
         var samples = new float[pulseSpacing * 2];
-        for (int i = 0; i < samples.Length; i++)
+        for (int i = 0; i < tickSamples; i++)
         {
-            float t = (i % pulseSpacing) / (float)rate;
-            float envelope = Mathf.Min(t * 800f, 1f) * Mathf.Exp(-85f * t);
-            samples[i] = 0.7f * envelope * Mathf.Sin(2f * Mathf.PI * 1450f * t);
+            // Đổi vị trí mẫu i thành thời gian tính từ đầu tiếng tích.
+            float t = i / (float)rate;
+
+            // Tính một điểm trên sóng sin. 2π là một vòng, còn 0,7 là biên độ.
+            samples[i] = 0.7f * Mathf.Sin(2f * Mathf.PI * frequencyHz * t);
+
+            // Chép cùng mẫu sang đoạn thứ hai để tạo thêm một tiếng tích.
+            samples[i + pulseSpacing] = samples[i];
         }
+
+        // Tạo clip một kênh (mono) và ghi mảng mẫu vào clip từ vị trí 0.
         var clip = AudioClip.Create("TV timer", samples.Length, 1, rate, false);
         clip.SetData(samples, 0);
         return clip;
@@ -207,6 +220,7 @@ public class TVController : MonoBehaviour
 
         if (isTVOn)
         {
+            // Khi bật TV, lệnh start bắt đầu event FMOD đã tạo và gắn vào TV.
             if (tvInstance.isValid()) tvInstance.start();
             switchRoutine = StartCoroutine(SwitchWithNoise());
         }
@@ -225,6 +239,7 @@ public class TVController : MonoBehaviour
 
     private IEnumerator SwitchWithNoise()
     {
+        // Đổi tham số Chanel để event đang chạy phát tiếng nhiễu trước khi chuyển sang kênh đã chọn.
         UpdateTVState(noiseIndex);
         yield return new WaitForSeconds(noiseDuration);
         UpdateTVState(currentChannelIndex);
@@ -236,6 +251,7 @@ public class TVController : MonoBehaviour
     private void UpdateTVState(int targetIndex)
     {
         if (!tvInstance.isValid()) return;
+        // Chanel là tên tham số trong FMOD Studio. Chuỗi ở đây phải khớp chính xác với tên đó.
         tvInstance.setParameterByName("Chanel", targetIndex);
         tvInstance.setParameterByName("Volume", currentVolume);
     }

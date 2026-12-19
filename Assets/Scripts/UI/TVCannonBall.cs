@@ -9,6 +9,7 @@ public sealed class TVCannonBall : MonoBehaviour
     {
         if (resolved) return;
         resolved = true;
+        // TVBlockPuzzle gắn HitBlock vào callback này. HitBlock mới quyết định có phát tiếng trúng khối hay không.
         OnHit?.Invoke(collision.rigidbody);
         var bodies = transform.parent.GetComponentsInChildren<Rigidbody>();
         foreach (var body in bodies)

@@ -176,6 +176,7 @@ public class UIManager : MonoBehaviour
             if (respawnLabel != null) respawnLabel.text = expired ? "CHƠI LẠI  [R]" : "HỒI SINH  [R]";
         }
         bool solving = state == GameState.TVPuzzle;
+        // Khi mở mini-game lần đầu, Create dựng bảng chơi và khởi tạo nguồn âm TV Puzzle SFX.
         if (solving && tvPuzzle == null)
             tvPuzzle = TVBlockPuzzle.Create(hudPanel.transform.parent, victoryTimeText.font);
         if (tvPuzzle != null) tvPuzzle.gameObject.SetActive(solving);

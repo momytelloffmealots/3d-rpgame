@@ -90,6 +90,7 @@ public class ExplosiveBarrel : MonoBehaviour
         // 1. Sinh Prefab hiệu ứng nổ nếu có
         if (explosionPrefab != null)
         {
+            // Nếu có prefab vụ nổ, âm tại vị trí nổ do nguồn âm trên prefab xử lý.
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         }
         else if (explosionRadius > 0f)
@@ -119,6 +120,7 @@ public class ExplosiveBarrel : MonoBehaviour
             if (target != null)
             {
                 float intensity = Mathf.Clamp01(damage / Mathf.Max(1f, target.maxHealth));
+                // Vụ nổ tự tính sát thương rồi chuyển cho PlayerHealth để phát tiếng phản ứng của người chơi.
                 target.TakeDamage(damage, DamageSource.Explosion, intensity);
             }
             else

@@ -58,11 +58,13 @@ public sealed class TVBlockPuzzle : MonoBehaviour
         Label("Keys", new Vector2(0, -350), new Vector2(1060, 40), 22, "[R] Xếp lại khối     •     [Esc] Rời TV     •     Đồng hồ vẫn chạy", TextAlignmentOptions.Center);
 
         // Keep the final landing audible after the victory panel replaces the board.
+        // Nguồn âm chung của mini-game nằm cạnh bảng chơi để tiếng khối cuối có thể phát tiếp khi bảng thắng hiện ra.
         var audioObject = new GameObject("TV Puzzle SFX", typeof(AudioSource));
         audioObject.transform.SetParent(transform.parent, false);
         soundEffects = audioObject.GetComponent<AudioSource>();
         soundEffects.playOnAwake = false;
         soundEffects.spatialBlend = 0f;
+        // Nạp ba clip bắn pháo, trúng khối và chạm sàn. Clip chỉ phát khi gameplay gọi PlaySound.
         fireClip = Resources.Load<AudioClip>("TVPuzzleAudio/CannonFire");
         hitClip = Resources.Load<AudioClip>("TVPuzzleAudio/BlockHit");
         landingClip = Resources.Load<AudioClip>("TVPuzzleAudio/BlockLand");
@@ -105,12 +107,14 @@ public sealed class TVBlockPuzzle : MonoBehaviour
     {
         if (level != null) { level.SetActive(false); Destroy(level); }
         blocks.Clear();
+        // Xếp lại tháp thì dừng tiếng còn phát từ lượt trước.
         soundEffects.Stop();
         nextLandingSound = 0f;
 
         level = new GameObject("One simple level");
         level.transform.SetParent(world.transform, false);
         var ground = Shape("Ground", PrimitiveType.Cube, new Vector3(0, -0.3f, 3), new Vector3(50, 0.6f, 50), new Color32(44, 62, 70, 255));
+        // Nối va chạm trên sàn với LandBlock. Đây là đường dẫn đến tiếng BlockLand.
         ground.AddComponent<TVPuzzleGround>().OnBodyLanded = LandBlock;
         Shape("Platform", PrimitiveType.Cube, new Vector3(0, 1.4f, 4), new Vector3(5.6f, 0.4f, 1.4f), new Color32(118, 132, 144, 255));
         for (int row = 0; row < TowerRows; row++)
@@ -150,6 +154,7 @@ public sealed class TVBlockPuzzle : MonoBehaviour
             {
                 aim = ray.GetPoint(distance);
                 cannon.up = (aim - cannon.position).normalized;
+                // Nhấp chuột trái trong khung chơi gọi Fire. Hàm này kiểm tra đạn và thời gian chờ trước khi phát tiếng.
                 if (viewport.rect.Contains(point) && Input.GetMouseButtonDown(0)) Fire();
             }
         }
@@ -171,6 +176,7 @@ public sealed class TVBlockPuzzle : MonoBehaviour
         if (ammo <= 0 || cooldown > 0) return;
         ammo--;
         cooldown = 0.6f;
+        // Bắn thành công thì gọi phát CannonFire, kể cả khi viên pháo sau đó bắn trượt.
         PlaySound(fireClip, 0.78f);
         var direction = (aim - cannon.position).normalized;
         var ball = Shape("Cannonball", PrimitiveType.Sphere, cannon.localPosition + direction*1.3f, Vector3.one*0.45f, Color.white);
@@ -179,6 +185,7 @@ public sealed class TVBlockPuzzle : MonoBehaviour
         body.useGravity = false;
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         body.linearVelocity = direction * 24;
+        // Nối va chạm đầu tiên của viên pháo với HitBlock để kiểm tra có cần phát BlockHit không.
         ball.AddComponent<TVCannonBall>().OnHit = HitBlock;
 
         Destroy(ball, 5);
@@ -186,6 +193,7 @@ public sealed class TVBlockPuzzle : MonoBehaviour
 
     private void HitBlock(Rigidbody body)
     {
+        // Chỉ phát BlockHit nếu viên pháo va vào một khối còn được theo dõi trong tháp.
         if (body != null && blocks.Contains(body))
             PlaySound(hitClip, 0.82f);
     }
@@ -197,6 +205,7 @@ public sealed class TVBlockPuzzle : MonoBehaviour
 
         // Group simultaneous landings so a falling tower doesn't clip the audio.
         if (Time.time < nextLandingSound) return;
+        // Khối hợp lệ vừa chạm sàn thì phát BlockLand. Nhiều khối rơi cùng lúc chia sẻ khoảng nghỉ 0,065 giây.
         PlaySound(landingClip, 0.7f);
         nextLandingSound = Time.time + 0.065f;
     }
@@ -204,6 +213,8 @@ public sealed class TVBlockPuzzle : MonoBehaviour
     private void PlaySound(AudioClip clip, float volume)
     {
         if (clip == null) return;
+        // Âm giải đố dùng chung thanh âm lượng với TV nên chỉnh Television sẽ ảnh hưởng cả hai.
+        // Đây là lệnh Unity phát clip. Hệ số gồm mức của hành động, mức SFX chung và mức Television.
         soundEffects.PlayOneShot(clip, volume * AudioManager.UnitySfxGain(AudioCategory.Television));
     }
 
@@ -226,6 +237,7 @@ public sealed class TVBlockPuzzle : MonoBehaviour
     }
     private void OnDisable()
     {
+        // Rời bảng chơi thì dừng tiếng còn phát. Khi thắng, cho tiếng chạm sàn cuối phát hết.
         if (soundEffects != null && !GameFlowManager.IsVictory) soundEffects.Stop();
         if (view != null) view.enabled = false;
         if (overlay != null) overlay.enabled = true;

@@ -20,6 +20,7 @@ public class TVRemote : MonoBehaviour
 
     private void UseRemote(Command command)
     {
+        // Phát tiếng bấm tại remote trước khi dò mục tiêu, nên bấm trượt vẫn nghe tiếng nút.
         AudioManager.PlayFmod(clickSoundEvent, AudioCategory.Television, gameObject);
         var camera = Camera.main;
         if (camera == null) return;

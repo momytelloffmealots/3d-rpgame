@@ -8,9 +8,6 @@ namespace Sydewa
     [ExecuteAlways]
     public class LightingManager : MonoBehaviour
     {
-        //Credits to "Probably Spoonie" in youtube and his video https://www.youtube.com/watch?v=m9hj9PdO328&ab_channel=ProbablySpoonie
-        //He made the original script and i've HEAVILY modified it to fit my needs. 
-        //Hopefully this modified version is useful to you
         #region Parameters
         //Scene References
         [SerializeField] private Light SunDirectionalLight;
@@ -115,6 +112,7 @@ namespace Sydewa
                     TimeOfDay %= 24; //Modulus to ensure always between 0-24
                 }
 
+                // Trong Play Mode, luồng này khởi động event nhạc hoặc cập nhật giờ cho event đang phát.
                 UpdateDayNightMusic();
             }
 
@@ -168,10 +166,12 @@ namespace Sydewa
                 return;
 
             AudioManager.GetOrCreate();
+            // Tạo nhạc nền một lần rồi cập nhật hours theo giờ trong game để FMOD chuyển nhạc liền mạch.
             bgmInstance = FMODUnity.RuntimeManager.CreateInstance(dayNightBGMEvent);
             if (bgmInstance.isValid())
             {
                 bgmInstance.setParameterByName("hours", TimeOfDay);
+                // FMOD bắt đầu nhạc ngày đêm với giá trị hours đã đặt ngay trước đó.
                 bgmInstance.start();
             }
         }

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Phát âm thanh va chạm 3D theo chất liệu bề mặt (dùng cho vỏ đạn rơi / vết đạn).
+/// Phát âm thanh vỏ đạn rơi theo bề mặt va chạm.
 /// Cơ chế:
 ///   1. Đọc Tag của vật thể vừa va chạm (ưu tiên Tag khớp chính xác -> "Any" -> "Untagged").
 ///   2. Chọn ngẫu nhiên 1 AudioClip trong danh sách của bề mặt đó và random nhẹ Pitch để tránh lặp âm đơn điệu.
@@ -21,51 +21,24 @@ public class SurfaceInteractionAudio : MonoBehaviour
         [Range(0, 1.2f)] public float maxPitch = 1.05f;
     }
 
-    [Header("Detection (Bật tick này nếu dùng cho Nhân vật)")]
-    public bool useRaycast = false;
-    public float rayDistance = 2f;
-
     [Header("Audio")]
     public AudioSource audioSource;
     public SurfaceAudio[] surfaces;
     [Tooltip("Thời gian nghỉ tối thiểu giữa 2 lần phát khi vật thể nảy liên tiếp")]
     public float collisionCooldown = 0.05f;
 
-    private string currentSurfaceTag = "Untagged";
     private float lastPlayTime = -1f;
 
-    private void Update()
-    {
-        // Chỉ dò đường liên tục nếu dùng cho nhân vật (giúp tối ưu FPS cho vỏ đạn)
-        if (useRaycast)
-        {
-            DetectSurface();
-        }
-    }
-
-    private void DetectSurface()
-    {
-        Ray ray = new Ray(transform.position, Vector3.down);
-        currentSurfaceTag = Physics.Raycast(ray, out RaycastHit hit, rayDistance)
-            ? hit.collider.tag
-            : "Untagged";
-    }
-
-    // Tự động kích hoạt khi vật thể vật lý (ví dụ: vỏ đạn) đập vào bề mặt khác
     private void OnCollisionEnter(Collision collision)
     {
+        // Mỗi lần vỏ đạn chạm vật khác sẽ vào đây. Bỏ qua các lần nảy quá sát nhau để tránh chồng tiếng.
         if (Time.time < lastPlayTime + collisionCooldown) return;
         lastPlayTime = Time.time;
 
-        currentSurfaceTag = collision.gameObject.tag;
-        PlayInteraction();
-    }
-
-    public void PlayInteraction()
-    {
         if (audioSource == null) return;
 
-        SurfaceAudio data = GetSurfaceAudio(currentSurfaceTag);
+        // Lấy Tag của vật mà vỏ đạn vừa đụng.
+        SurfaceAudio data = GetSurfaceAudio(collision.gameObject.tag);
         if (data == null || data.clips == null || data.clips.Length == 0) return;
 
         AudioClip clip = data.clips[Random.Range(0, data.clips.Length)];
@@ -73,6 +46,7 @@ public class SurfaceInteractionAudio : MonoBehaviour
 
         // Random nhẹ cao độ (Pitch) giúp tiếng va chạm tự nhiên hơn
         audioSource.pitch = Random.Range(data.minPitch, data.maxPitch);
+        // Âm lượng theo chất liệu được nhân với mức SFX chung và mức riêng của vỏ đạn.
         audioSource.PlayOneShot(clip, data.volume * AudioManager.UnitySfxGain(AudioCategory.Casings));
     }
 

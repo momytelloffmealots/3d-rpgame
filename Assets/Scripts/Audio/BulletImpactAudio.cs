@@ -15,6 +15,7 @@ public static class BulletImpactAudio
         float volume = AudioManager.UnitySfxGain(AudioCategory.BulletImpacts);
         if (volume <= 0f) return;
 
+        // Xác định chất liệu tại điểm trúng đạn rồi dùng lại clip đã tải cho các lần bắn sau.
         Surface surface = ResolveSurface(collider);
         if (!Clips.TryGetValue(surface, out AudioClip clip) || clip == null)
         {
@@ -23,6 +24,7 @@ public static class BulletImpactAudio
             Clips[surface] = clip;
         }
 
+        // Đặt nguồn 3D ngay chỗ đạn chạm để người nghe xác định được hướng và khoảng cách.
         var emitter = new GameObject("Bullet impact");
         emitter.transform.position = point;
         var source = emitter.AddComponent<AudioSource>();
@@ -41,7 +43,9 @@ public static class BulletImpactAudio
         });
         source.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
         source.clip = clip;
+        // Phát clip va chạm bằng nguồn Unity 3D vừa tạo tại vị trí đạn chạm bề mặt.
         source.Play();
+        // Pitch cao làm clip kết thúc sớm hơn. Chờ đủ thời lượng thực rồi mới xóa nguồn âm.
         UnityEngine.Object.Destroy(emitter, clip.length / source.pitch + 0.1f);
     }
 
